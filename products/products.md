@@ -2,7 +2,7 @@
 
 Bewaar analyse- en ontwerpdeliverables in products/. Gebruik bewerkbare tekstbronnen voor review; zie [ISSUES_CREATION.md](../ISSUES_CREATION.md).
 
-Onderstaande tabel beschrijft de projectbrede teamverwachtingen. De persoonlijke oplevering in dit werkpakket betreft DHL; het team verdeelt de overige organisaties. Voor de FDS-onderwerpen geldt Mike's Supply Chain-verduidelijking in [issue #180](https://github.com/Immanuel-Cairo/gifts4u-control-tower/issues/180), niet de verouderde per-student/per-use-case-invulling van de template.
+Voor onderstaande FDS-onderwerpen geldt Mike's Supply Chain-verduidelijking in [issue #180](https://github.com/Immanuel-Cairo/gifts4u-control-tower/issues/180), niet de verouderde per-student/per-use-case-invulling van de template.
 
 | Product | Verwachting voor dit project |
 | --- | --- |
@@ -14,7 +14,7 @@ Onderstaande tabel beschrijft de projectbrede teamverwachtingen. De persoonlijke
 | Componentdiagram | Eén systeemdiagram met vijf organisaties, Control Tower en API-endpoints. |
 | API message design en specificatie | Leg benodigde data en berichten vast en gebruik ze direct voor iteratieve implementatie. |
 
-[Persoonlijke DHL-opleveringen en reviewpunten](fds/README.md). De DHL-diagram-PR's bevatten uitsluitend DHL; de diagrammen zijn bewerkbare draw.io-bestanden. Bestaande teamdiagrammen blijven onder `documents/` beschikbaar.
+[Opleveringen, dekking, bronnen en reviewpunten](fds/README.md).
 
 Andere producten uit de projectopdracht blijven van toepassing: persona, journey map, requirements, wireflow, high-fidelity prototype en UXD-testplan/script/bevindingen. Mike's verduidelijking schrapt deze niet.
 
