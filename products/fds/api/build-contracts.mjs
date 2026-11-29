@@ -111,9 +111,11 @@ add(ct,'/control-tower/decisions','post','recordDecision','Decision','Ack',{desc
 schemas.ActionList=obj({actions:{type:'array',items:ref('Action')}});
 add(ct,'/control-tower/actions','get','listAssignedActions',null,'ActionList',{query:[{in:'query',name:'owner',required:true,schema:enumeration(...sources)}]});
 add(ct,'/control-tower/impact/{lotId}','get','readLotImpact',null,'Impact');
-// Personal DHL deliverable: only the DHL contract is published. The other organisations
-// remain in the generator because DHL schemas and flows reference their interfaces.
-const docs={dhl};
+const docs={webshop:web,import:imp,warehouse:wh,printz:prt,dhl,'control-tower':ct};
 for(const [name,d]of Object.entries(docs))fs.writeFileSync(path.join(dir,`${name}.openapi.json`),JSON.stringify(d,null,2)+'\n');
 fs.writeFileSync(path.join(dir,'schemas.json'),JSON.stringify(schemas,null,2)+'\n');
-console.log(`Generated ${Object.keys(docs).length} OpenAPI document(s) and ${Object.keys(schemas).length} shared schemas.`);
+const order={customerType:'B2B',lines:[{sku:'MUG-WHITE',quantity:10}],designVersion:'design-demo-v1',deliveryAddress:{street:'Demostraat',houseNumber:'10',postalCode:'1000AA',city:'Demostad',countryCode:'NL'},promisedDeliveryDate:'2099-12-01'};
+fs.mkdirSync(path.join(dir,'examples'),{recursive:true});
+fs.writeFileSync(path.join(dir,'examples/order-request.json'),JSON.stringify(order,null,2)+'\n');
+fs.writeFileSync(path.join(dir,'examples/order-received.json'),JSON.stringify({eventId:'1da2c8ab-b12f-4ef9-9061-713da729eaf5',type:'order.received',source:'webshop',occurredAt:'2026-11-26T14:00:00Z',orderId:'f248ad63-a179-4075-9265-a0186b789a19',data:{customerType:order.customerType,lines:order.lines,designVersion:order.designVersion,promisedDeliveryDate:order.promisedDeliveryDate}},null,2)+'\n');
+console.log(`Generated ${Object.keys(docs).length} OpenAPI documents and ${Object.keys(schemas).length} shared schemas.`);
