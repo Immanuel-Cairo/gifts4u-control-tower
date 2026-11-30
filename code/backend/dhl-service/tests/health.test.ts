@@ -27,8 +27,8 @@ it('exposes the DHL liveness healthcheck over HTTP', async () => {
   expect(await response.json()).toEqual({ status: 'ok', service: 'dhl-service' });
 });
 
-it('does not claim an unimplemented shipment API exists', async () => {
-  const response = await fetch(`${baseUrl}/dhl/shipments`);
+it('returns a clear 404 for unknown paths', async () => {
+  const response = await fetch(`${baseUrl}/does-not-exist`);
   expect(response.status).toBe(404);
   expect(await response.json()).toEqual({ error: 'Not found' });
 });
