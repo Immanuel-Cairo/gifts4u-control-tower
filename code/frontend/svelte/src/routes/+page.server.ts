@@ -1,6 +1,7 @@
 import { fail, type Actions, type ServerLoad } from '@sveltejs/kit';
+import { GATEWAY_SERVICE_API_URL } from '$app/env/private';
 
-const gatewayUrl = process.env.GATEWAY_SERVICE_API_URL || 'http://localhost:3000';
+const gatewayUrl = GATEWAY_SERVICE_API_URL;
 
 export interface OrderLine {
 	sku: string;
