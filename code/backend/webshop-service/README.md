@@ -9,7 +9,8 @@ REST API voor webshoporders in de GIFTS-4U Control Tower. Gebouwd met Node.js 24
 | Methode | Pad | Omschrijving |
 | --- | --- | --- |
 | `GET` | `/health` | Healthcheck met `service: 'webshop-service'` |
-| `GET` | `/webshop/orders` | Orders als `{ data: [...], meta: { count } }` (voorlopig lege stub) |
+| `GET` | `/webshop/orders` | Orders als `{ data: [...], meta: { count } }` |
+| `POST` | `/webshop/orders` | Accepteert één demo-orderregel en publiceert `order.received` naar de Control Tower |
 
 ## Quick start
 
