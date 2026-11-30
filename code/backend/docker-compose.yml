@@ -1,12 +1,50 @@
-# Runs the full car-auction-starter stack: docker compose up --build
+# GIFTS-4-U demo stack: docker compose up --build
 # Each service builds from its own folder and Dockerfile; nothing here is shared config.
 
 services:
+  control-tower-service:
+    build: ./control-tower-service
+    environment:
+      DATABASE_URL: file:/data/database.sqlite
+      PORT: 4004
+      CONTROL_TOWER_SERVICE_KEY: ${CONTROL_TOWER_SERVICE_KEY:-local-demo-service-key-change-me-1234567890}
+      SEED_DATABASE: "true"
+    volumes:
+      - control-tower-data:/data
+    ports:
+      - "4004:4004"
+
+  webshop-service:
+    build: ./webshop-service
+    environment:
+      DATABASE_URL: file:/data/database.sqlite
+      PORT: 4002
+      CONTROL_TOWER_URL: http://control-tower-service:4004
+      CONTROL_TOWER_SERVICE_KEY: ${CONTROL_TOWER_SERVICE_KEY:-local-demo-service-key-change-me-1234567890}
+    volumes:
+      - webshop-data:/data
+    ports:
+      - "4002:4002"
+    depends_on:
+      - control-tower-service
+
+  printz-service:
+    build: ./printz-service
+    environment:
+      DATABASE_URL: file:/data/database.sqlite
+      PORT: 4000
+      SEED_DATABASE: "true"
+    volumes:
+      - printz-data:/data
+    ports:
+      - "4000:4000"
+
   dhl-service:
     build: ./dhl-service
     environment:
       DATABASE_URL: file:/data/database.sqlite
       PORT: 4003
+      SEED_DATABASE: "true"
     volumes:
       - dhl-data:/data
     ports:
@@ -16,13 +54,13 @@ services:
     build: ./car-service
     environment:
       DATABASE_URL: file:/data/database.sqlite
-      PORT: 4000
+      PORT: 4010
       # Replaces all cars with the sample data on every start; set to "false" to keep your data
       SEED_DATABASE: "true"
     volumes:
       - car-data:/data
     ports:
-      - "4000:4000"
+      - "4010:4010"
 
   auth-service:
     build: ./auth-service
@@ -43,15 +81,25 @@ services:
     environment:
       PORT: 3000
       # Service names resolve on the compose network; localhost would point at the gateway container itself
-      CAR_SERVICE_URL: http://car-service:4000
+      WEBSHOP_SERVICE_URL: http://webshop-service:4002
+      CONTROL_TOWER_SERVICE_URL: http://control-tower-service:4004
+      PRINTZ_SERVICE_URL: http://printz-service:4000
+      DHL_SERVICE_URL: http://dhl-service:4003
+      CAR_SERVICE_URL: http://car-service:4010
       AUTH_SERVICE_URL: http://auth-service:4001
     depends_on:
-      - car-service
+      - control-tower-service
+      - webshop-service
+      - printz-service
+      - dhl-service
       - auth-service
     ports:
       - "3000:3000"
 
 volumes:
+  control-tower-data:
+  webshop-data:
+  printz-data:
   dhl-data:
   car-data:
   auth-data:

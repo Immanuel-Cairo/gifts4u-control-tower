@@ -11,6 +11,9 @@ RUN npm ci
 COPY tsconfig.json database-url.d.ts ./
 COPY src/ ./src/
 RUN npm run build && npm prune --omit=dev --ignore-scripts
+# Keep tsx for the optional demo seed, using the exact version from the lockfile.
+RUN npm install --no-save --ignore-scripts \
+    tsx@$(node -p "require('./package-lock.json').packages['node_modules/tsx'].version")
 
 FROM base
 WORKDIR /app
@@ -20,6 +23,8 @@ COPY --from=build /app/package.json /app/prisma.config.ts /app/database-url.js .
 COPY --from=build /app/node_modules ./node_modules/
 COPY --from=build /app/prisma ./prisma/
 COPY --from=build /app/dist ./dist/
+# prisma/seed.ts imports the generated client source.
+COPY --from=build /app/src/generated ./src/generated/
 COPY entrypoint.sh ./entrypoint.sh
 COPY scripts/ ./scripts/
 RUN chmod +x entrypoint.sh && mkdir -p /data && chown node:node /data
