@@ -19,12 +19,12 @@ Werkpakket bij [#180](https://github.com/Immanuel-Cairo/gifts4u-control-tower/is
 
 | Organisatie | DFD | UCD | Activity | Use case | API | Eigenaar / reviewer |
 | --- | --- | --- | --- | --- | --- | --- |
-| Webshop / Orders | [Level 0](dfd/webshop.md) | [UCD](ucd/webshop.md) | [Proces](activity/webshop.md) | [Specificatie](use-cases/webshop.md) | [Contract](api/webshop.openapi.json) | Team wijst toe |
-| Leverancier Hongkong / Import | [Level 0](dfd/import.md) | [UCD](ucd/import.md) | [Proces](activity/import.md) | Uitbreiding na de drie minimumspecificaties | [Contract](api/import.openapi.json) | Team wijst toe |
-| Magazijn / Voorraad | [Level 0](dfd/warehouse.md) | [UCD](ucd/warehouse.md) | [Proces](activity/warehouse.md) | Uitbreiding na de drie minimumspecificaties | [Contract](api/warehouse.openapi.json) | Team wijst toe |
-| Printz / Bedrukking | [Level 0](dfd/printz.md) | [UCD](ucd/printz.md) | [Proces](activity/printz.md) | [UC-PRT-04](use-cases/printz.md) | [Specificatie v1](api/printz.md) | Team wijst toe |
-| DHL / Transport | [Level 0](dfd/dhl.md) | [UCD](ucd/dhl.md) | [Proces](activity/dhl.md) | [Specificatie](use-cases/dhl.md) | [Contract](api/dhl.openapi.json) | Team wijst toe |
-| Control Tower | [Level 0](dfd/control-tower.md) | [UCD](ucd/control-tower.md) | [Proces](activity/control-tower.md) | [Specificatie](use-cases/control-tower.md) | [Contract](api/control-tower.openapi.json) | Team wijst toe |
+| Webshop / Orders | [Level 0](dfd/webshop.md) | [UCD](ucd/webshop.md) | [Proces](activity/webshop.md) | [Specificatie](use-cases/webshop.md) | [API-specificatie](api/webshop.md) | Team wijst toe |
+| Leverancier Hongkong / Import | [Level 0](dfd/import.md) | [UCD](ucd/import.md) | [Proces](activity/import.md) | Uitbreiding na de drie minimumspecificaties | [API-specificatie](api/import.md) | Team wijst toe |
+| Magazijn / Voorraad | [Level 0](dfd/warehouse.md) | [UCD](ucd/warehouse.md) | [Proces](activity/warehouse.md) | Uitbreiding na de drie minimumspecificaties | [API-specificatie](api/warehouse.md) | Team wijst toe |
+| Printz / Bedrukking | [Level 0](dfd/printz.md) | [UCD](ucd/printz.md) | [Proces](activity/printz.md) | [UC-PRT-04](use-cases/printz.md) | [API-specificatie](api/printz.md) | Team wijst toe |
+| DHL / Transport | [Level 0](dfd/dhl.md) | [UCD](ucd/dhl.md) | [Proces](activity/dhl.md) | [Specificatie](use-cases/dhl.md) | [API-specificatie](api/dhl.md) | Team wijst toe |
+| Control Tower | [Level 0](dfd/control-tower.md) | [UCD](ucd/control-tower.md) | [Proces](activity/control-tower.md) | [Specificatie](use-cases/control-tower.md) | [API-specificatie](api/control-tower.md) | Team wijst toe |
 
 [Logisch ERD](erd/README.md) · [Componentdiagram](component/README.md) · [Stroomcatalogus](api/flows.md) · [API-status en voorbeelden](api/README.md) · [Werkende PoC](../../code/supply-chain-poc/README.md)
 
@@ -53,8 +53,21 @@ Deze vragen verhinderen geen prototyping. Teamreview, afspraken en Mike's antwoo
 
 Elke taak heeft een eigen PR naar develop. Gewone ontwikkeling volgt werkbranch → develop → release; master is uiteindelijke productie buiten dit werkpakket. Review en merge worden door het team gedaan. De parent #180 wordt niet gesloten door één gedeeltelijke PR.
 
-## Diagrammen opnieuw renderen
+## Diagrammen: draw.io-huisstijl
 
-PlantUML-bronnen staan naast de SVG's. Getest met PlantUML 1.2026.10: `java -jar plantuml.jar -charset UTF-8 -tsvg "products/fds/**/*.puml"`. Zie de [officiële CLI-documentatie](https://plantuml.com/command-line). De SVG's zijn zelfstandige, schaalbare reviewartefacten.
+Alle FDS-diagrammen en API-specificaties zijn draw.io-bestanden (`.drawio`) met een PNG-export ernaast. Open en bewerk ze in [draw.io / diagrams.net](https://app.diagrams.net) of de draw.io-extensie in VS Code, en exporteer na een wijziging opnieuw naar PNG (Bestand → Exporteren als → PNG, zoom 150%, witte achtergrond) met dezelfde bestandsnaam. Er zijn geen PlantUML-bronnen of JSON-contracten meer.
 
-Genereer de DFD/UCD-indexen en stroomcatalogus met `node products/fds/build-design-index.mjs`; de gedeelde bron is `api/model.json`. Genereer contracten met `node products/fds/api/build-contracts.mjs`. De aangeleverde draw.io-bronnen en PNG/JPG-exports worden niet door deze scripts gewijzigd.
+De huisstijl volgt de aangeleverde Printz-referenties, zodat alle producten consistent en leesbaar zijn:
+
+| Element | Stijl |
+| --- | --- |
+| Titel | Linksboven, Helvetica 22 pt vet, "Diagramtype: Organisatie" |
+| Eigen proces / systeem / use case | Groen `#d5e8d4`, rand `#82b366` (DFD-cirkel, use-case-ellips, swimlane-kop) |
+| Externe entiteit / actor | Paars `#e1d5e7`, rand `#9673a6` |
+| Beslissing en samenvoeging | Geel `#fff2cc`, rand `#d6b656` |
+| Tabelkoppen (API-specificaties) | Blauw `#dae8fc` |
+| Tekst | Helvetica 12–13 pt; labels met witte achtergrond zodat lijnen tekst niet kruisen |
+| Lijnen | Recht/haaks, donkergrijs; DFD-stromen gegroepeerd per partner met F-nummer vooraan |
+| Legenda | Kader onderaan met betekenis van kleuren en symbolen |
+| ERD | Kader en kopkleur per eigenaar-organisatie, kraaienpootnotatie, PK/FK/U-kolom |
+| API-specificatie | Algemeen · Endpoints · Gedragsregels · Berichten · Foutafhandeling · JSON-voorbeeld |

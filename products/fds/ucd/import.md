@@ -2,9 +2,9 @@
 
 Requirements: FR-IMP-01 t/m 05. Onderdeel van #183 / #180.
 
-![UCD Leverancier Hongkong / Import](import.svg)
+![UCD Leverancier Hongkong / Import](import.png)
 
-[Bewerkbare bron](import.puml) · [Ontwerpafstemming](../design-consistency.md)
+[Bewerkbare draw.io-bron](import.drawio) · [Ontwerpafstemming](../design-consistency.md)
 
 Primaire actor: Importcoördinator. Ondersteunende actor: Leverancier / transportbron.
 

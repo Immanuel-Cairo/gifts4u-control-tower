@@ -2,9 +2,9 @@
 
 Concept voor review · #188 / #180. Keuze: één logisch ketenmodel, zodat gedeelde identifiers en eigenaarschap zichtbaar zijn. Dit voldoet aan de optie ‘één ERD voor het hele logische systeem’; het schrijft geen gedeelde productiedatabase voor.
 
-![Logisch ERD](system.svg)
+![Logisch ERD](system.png)
 
-[Bewerkbare bron](system.puml) · [Bestaand ERD](../../../documents/ERD/gifts4u-erd.svg)
+[Bewerkbare draw.io-bron](system.drawio) · [Bestaand ERD](../../../documents/ERD/gifts4u-erd.svg)
 
 Het bestaande model bevat User, Order, Item, BlankProduct, ImportShipment(Line), ItemStatusHistory, Shipment, Exception, PrintJob en PrintJobStatusHistory. Item en BlankProduct blijven herkenbaar als Item / OrderLine en SKU. PrintJobStatusHistory blijft een afzonderlijke historie volgens het aangeleverde Printz-contract; integratie-events vervangen die historie niet. Reservering, ontvangstidentiteit, bewijs, getroffen orders en besluit/actie zijn expliciet. Dit is een logisch ontwerp; bestaande gegevens worden niet gemigreerd of verwijderd.
 

@@ -2,9 +2,9 @@
 
 Requirements: FR-WEB-01 t/m 06. Onderdeel van #183 / #180.
 
-![UCD Webshop / Orders](webshop.svg)
+![UCD Webshop / Orders](webshop.png)
 
-[Bewerkbare bron](webshop.puml) · [Ontwerpafstemming](../design-consistency.md)
+[Bewerkbare draw.io-bron](webshop.drawio) · [Ontwerpafstemming](../design-consistency.md)
 
 Primaire actor: B2B- of B2C-klant. Ondersteunende actor: Control Tower-klantcommunicatiemodule.
 

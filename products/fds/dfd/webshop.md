@@ -2,9 +2,9 @@
 
 Requirements: FR-WEB-01 t/m 06. Onderdeel van #182 / #180.
 
-![DFD Webshop / Orders](webshop.svg)
+![DFD Webshop / Orders](webshop.png)
 
-[Bewerkbare bron](webshop.puml) · [Stroomcatalogus](../api/flows.md) · [Ontwerpafstemming](../design-consistency.md)
+[Bewerkbare draw.io-bron](webshop.drawio) · [Stroomcatalogus](../api/flows.md) · [Ontwerpafstemming](../design-consistency.md)
 
 Eén organisatieproces met externe partijen. Goederenbewegingen worden als bevestigingsgegevens getoond.
 

@@ -2,9 +2,9 @@
 
 Requirements: FR-IMP-01 t/m 05. Onderdeel van #182 / #180.
 
-![DFD Leverancier Hongkong / Import](import.svg)
+![DFD Leverancier Hongkong / Import](import.png)
 
-[Bewerkbare bron](import.puml) · [Stroomcatalogus](../api/flows.md) · [Ontwerpafstemming](../design-consistency.md)
+[Bewerkbare draw.io-bron](import.drawio) · [Stroomcatalogus](../api/flows.md) · [Ontwerpafstemming](../design-consistency.md)
 
 Eén organisatieproces met externe partijen. Goederenbewegingen worden als bevestigingsgegevens getoond.
 

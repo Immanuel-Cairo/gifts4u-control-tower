@@ -6,7 +6,7 @@ Concept voor review · #186 / #180. Primaire actor: **Control Tower-beheerder**.
 
 De beheerder ziet de laatst bevestigde ketengegevens, onderscheidt die van prognoses en uitzonderingen, en volgt een noodzakelijke actie op. Eén uitvoering begint bij het beoordelen van een order of uitzondering en eindigt bij een vastgelegde actie of beoordeling zonder actie. Externe productie- en vervoershandelingen worden niet door de Control Tower als voltooid aangenomen.
 
-Bronnen: FR-CT-01/02/03/04/06/07/08/09/10/11, NFR-01/02/03/04/07/08; stories #146–#154, #159–#162, #165–#166 en #170–#179. [UCD](../ucd/control-tower.md), [proces](../activity/control-tower.md), [DFD](../dfd/control-tower.md), [API](../api/control-tower.openapi.json).
+Bronnen: FR-CT-01/02/03/04/06/07/08/09/10/11, NFR-01/02/03/04/07/08; stories #146–#154, #159–#162, #165–#166 en #170–#179. [UCD](../ucd/control-tower.md), [proces](../activity/control-tower.md), [DFD](../dfd/control-tower.md), [API](../api/control-tower.md).
 
 ## Trigger, pre- en postcondities
 

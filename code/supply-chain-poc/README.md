@@ -40,7 +40,7 @@ De integratietests voeren daarnaast echte HTTP-uitval/herstel, verloren bevestig
 | GET :4011/control-tower/orders | Persistente orderprojecties voor de demo-UI |
 | GET /health | Lokale servicestatus; webshop bevat het aantal pending updates |
 
-[Contracten](../../products/fds/api/README.md) en [voorbeeldorder](../../products/fds/api/examples/order-request.json). De service accepteert maximaal 64 KiB JSON. SQL-waarden zijn geparametriseerd. Fouten bevatten geen stacktrace of credentials.
+[Contracten](../../products/fds/api/README.md) en [voorbeeldorder](../../products/fds/api/webshop.md). De service accepteert maximaal 64 KiB JSON. SQL-waarden zijn geparametriseerd. Fouten bevatten geen stacktrace of credentials.
 
 ## Tests
 

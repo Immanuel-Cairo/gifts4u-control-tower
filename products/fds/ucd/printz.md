@@ -2,9 +2,9 @@
 
 Requirements: FR-PRT-01 t/m 05. Onderdeel van #183 / #180.
 
-![UCD Printz / Bedrukking](printz.svg)
+![UCD Printz / Bedrukking](printz.png)
 
-[Bewerkbare bron](printz.puml) · [Ontwerpafstemming](../design-consistency.md)
+[Bewerkbare draw.io-bron](printz.drawio) · [Ontwerpafstemming](../design-consistency.md)
 
 Primaire actor: Printz-medewerker (PRINTZ). Ondersteunende actor: Control Tower en DHL.
 

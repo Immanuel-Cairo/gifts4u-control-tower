@@ -20,7 +20,7 @@ Dit is meer dan een statusveld wijzigen: de service controleert bevoegdheid, bew
 
 ## Afbakening
 
-Deze gedetailleerde specificatie beschrijft het traject **Printz → klant (NL)**. De organisatiebrede [activity](../activity/dhl.md), [DFD](../dfd/dhl.md) en [API](../api/dhl.openapi.json) dekken daarnaast Hongkong → magazijn (INT) en magazijn → Printz (NL), binnen dezelfde DHLService. Die eerdere transporten beginnen met Planned en gebruiken partij-/reserveringscontext; zij vereisen geen Printz READY_TO_SHIP.
+Deze gedetailleerde specificatie beschrijft het traject **Printz → klant (NL)**. De organisatiebrede [activity](../activity/dhl.md), [DFD](../dfd/dhl.md) en [API](../api/dhl.md) dekken daarnaast Hongkong → magazijn (INT) en magazijn → Printz (NL), binnen dezelfde DHLService. Die eerdere transporten beginnen met Planned en gebruiken partij-/reserveringscontext; zij vereisen geen Printz READY_TO_SHIP.
 
 Eén uitvoering verwerkt **één transportgebeurtenis voor één zending**: een ophaling of een aflevering. De fysieke rit en de tijd tussen ophalen en afleveren vallen buiten deze uitvoering. Voor aflevering start de medewerker later een nieuwe uitvoering.
 
@@ -141,6 +141,6 @@ Deze details zijn een voorstel voor de PoC en moeten met het team worden bevesti
 
 Deze specificatie is hergebruikt uit PR #82. De organisatiebrede [DHL-activityflow](../activity/dhl.md) omvat ook capaciteitsplanning, ETA, uitzonderingen en synchronisatie. De [DFD](../dfd/dhl.md) en [UCD](../ucd/dhl.md) hebben de hele organisatie als grens; het detaildiagram in PR #83 blijft een aanvullende use-case-uitwerking.
 
-Het [DHL API-contract](../api/dhl.openapi.json) werkt transportevents en bewijsverwijzingen uit als voorstel. F19 in de [stroomcatalogus](../api/flows.md) koppelt DHL aan de Control Tower. Het volledige DHL-proces is nog niet geïmplementeerd; de werkende PoC bewijst alleen de webshop → Control Tower-eventroute. Een bewijsverwijzing is geen automatisch bewijs van geldigheid: type, bestaan, zendingbinding en toegang moeten bij implementatie worden gecontroleerd.
+Het [DHL API-contract](../api/dhl.md) werkt transportevents en bewijsverwijzingen uit als voorstel. F19 in de [stroomcatalogus](../api/flows.md) koppelt DHL aan de Control Tower. Het volledige DHL-proces is nog niet geïmplementeerd; de werkende PoC bewijst alleen de webshop → Control Tower-eventroute. Een bewijsverwijzing is geen automatisch bewijs van geldigheid: type, bestaan, zendingbinding en toegang moeten bij implementatie worden gecontroleerd.
 
 Deze pagina telt als één van de minimaal drie use-case-specificaties, niet als dekking van iedere DHL-use-case. Teamreview, bewijsbeleid, retrybeleid en daadwerkelijke urenregistratie blijven open. Er zijn geen fictieve akkoordregistraties toegevoegd.

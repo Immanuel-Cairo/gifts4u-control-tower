@@ -2,9 +2,9 @@
 
 Requirements: FR-CT-01 t/m 11; FR-KLM-01 t/m 05; NFR-01 t/m 08. Onderdeel van #182 / #180.
 
-![DFD Control Tower](control-tower.svg)
+![DFD Control Tower](control-tower.png)
 
-[Bewerkbare bron](control-tower.puml) · [Stroomcatalogus](../api/flows.md) · [Ontwerpafstemming](../design-consistency.md)
+[Bewerkbare draw.io-bron](control-tower.drawio) · [Stroomcatalogus](../api/flows.md) · [Ontwerpafstemming](../design-consistency.md)
 
 Eén organisatieproces met externe partijen. Goederenbewegingen worden als bevestigingsgegevens getoond.
 

@@ -2,9 +2,9 @@
 
 Requirements: FR-MAG-01 t/m 06. Onderdeel van #183 / #180.
 
-![UCD Magazijn / Voorraad](warehouse.svg)
+![UCD Magazijn / Voorraad](warehouse.png)
 
-[Bewerkbare bron](warehouse.puml) · [Ontwerpafstemming](../design-consistency.md)
+[Bewerkbare draw.io-bron](warehouse.drawio) · [Ontwerpafstemming](../design-consistency.md)
 
 Primaire actor: Magazijnmedewerker. Ondersteunende actor: Webshop / Orders.
 

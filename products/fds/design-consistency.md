@@ -5,7 +5,7 @@ De vijf door de gebruiker aangeleverde afbeeldingen zijn de inhoudelijke referen
 | Referentie | Definitieve locatie | Afgeleide producten |
 | --- | --- | --- |
 | 1 — Printz-activity | [PNG](activity/activity-printopdracht-uitvoeren.png) · [draw.io](activity/activity-printopdracht-uitvoeren.drawio) | [Organisatie-activity](activity/printz.md), [use case](use-cases/printz.md) |
-| 2 — Printz API v1 | [PNG](api/api-specificatie-printz-service.png) · [draw.io](api/api-specificatie-printz-service.drawio) | [Leesbare specificatie](api/printz.md), [OpenAPI](api/printz.openapi.json), [schema's](api/schemas.json) |
+| 2 — Printz API v1 | [PNG](api/api-specificatie-printz-service.png) · [draw.io](api/api-specificatie-printz-service.drawio) | [Leesbare specificatie](api/printz.md); de andere vijf API-specificaties volgen deze opmaak in draw.io |
 | 3 — Printz DFD | [PNG](dfd/dfd-printopdracht-uitvoeren.png) · [draw.io](dfd/dfd-printopdracht-uitvoeren.drawio) | [DFD-index](dfd/printz.md), [stroomcatalogus](api/flows.md) |
 | 4 — UC-PRT-04 | [PNG](use-cases/usecase-printopdracht-uitvoeren.png) · [draw.io](use-cases/usecase-printopdracht-uitvoeren.drawio) | [Specificatie](use-cases/printz.md), [UCD](ucd/printz.md) |
 | 5 — Componentdiagram | [JPG](component/system.jpg) · [draw.io](component/system.drawio) | [Interface-/verantwoordelijkheidsmapping](component/README.md), alle zes organisatieontwerpen |
@@ -29,10 +29,10 @@ RECEIVED → PRINTING → QUALITY_CHECK → READY_TO_SHIP is de enige succesrout
 
 Bij READY_TO_SHIP volgen F18 naar CT en F12 naar DHL. jobId in F12 is PrintJob.id; aantallen komen uit order-/overdrachtcontext, niet uit een nieuw PrintJob-v1-veld. Ontwerpbestanden gaan niet naar DHL. Een ontbrekende downstream-bevestiging behoudt de lokale wijziging en een opnieuw aan te bieden uitgaand bericht. Volledig succes vereist CT én DHL bevestigd. F11 legt goederenontvangst als preconditie vast; v1 definieert hiervoor geen extra handover-endpoint.
 
-De referentie noemt controlTowerNotified zonder plaats in de JSON-envelop. De machineleesbare uitwerking gebruikt meta.controlTowerNotified; dit is expliciet een uitwerkingskeuze. Idempotente uitgaande events en retry moeten dubbele transportboekingen voorkomen. De exacte retrytermijnen, dead-letterafhandeling en nieuwe-opdrachtstrategie na FAILED blijven implementatie-/reviewkeuzes.
+De referentie noemt controlTowerNotified zonder plaats in de JSON-envelop. De uitwerking gebruikt meta.controlTowerNotified; dit is expliciet een uitwerkingskeuze. Idempotente uitgaande events en retry moeten dubbele transportboekingen voorkomen. De exacte retrytermijnen, dead-letterafhandeling en nieuwe-opdrachtstrategie na FAILED blijven implementatie-/reviewkeuzes.
 
 ## Reproduceerbaarheid en implementatiegrens
 
-`api/model.json` levert de stroomcatalogus en UCD/DFD-overzichten via `node products/fds/build-design-index.mjs`. `api/build-contracts.mjs` levert zes OpenAPI-contracten, gedeelde schema's en voorbeelden. PlantUML-bronnen leveren SVG's; draw.io-referenties blijven ongewijzigd. De [reviewchecklist](review-checklist.md) blijft beschikbaar voor inhoudelijke peer review.
+Alle afgeleide diagrammen (DFD, UCD, activity, ERD) en de vijf aanvullende API-specificaties zijn draw.io-bestanden met PNG-export, in de huisstijl van de aangeleverde referenties (zie [README](README.md#diagrammen-drawio-huisstijl)). De PlantUML-bronnen, OpenAPI/JSON-contracten en generatiescripts zijn vervangen; inhoud, F-nummers en berichtvelden zijn overgenomen. De vijf aangeleverde referenties blijven ongewijzigd. De [reviewchecklist](review-checklist.md) blijft beschikbaar voor inhoudelijke peer review.
 
 Deze wijziging past ontwerpproducten en verwijzingen aan. Zij implementeert geen nieuwe endpoints, databasewijzigingen, gatewayroutes of externe DHL-verbinding. De bestaande PoC en services blijven herkenbaar als gedeeltelijke implementaties; de voorstellen moeten bij implementatie op de referentiecontracten worden aangesloten.

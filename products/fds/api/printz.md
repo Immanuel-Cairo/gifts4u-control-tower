@@ -4,9 +4,9 @@ De aangeleverde specificatie is leidend. Afbeelding en draw.io-bron zijn ongewij
 
 ![API-specificatie Printz-service](api-specificatie-printz-service.png)
 
-[Bewerkbare bron](api-specificatie-printz-service.drawio) · [OpenAPI](printz.openapi.json) · [UC-PRT-04](../use-cases/printz.md) · [Stroomcatalogus](flows.md)
+[Bewerkbare bron](api-specificatie-printz-service.drawio) · [UC-PRT-04](../use-cases/printz.md) · [Stroomcatalogus](flows.md)
 
-Basis: `http://localhost:4000/printz`; via de gateway dezelfde `/printz`-prefix. JSON, `Authorization: Bearer <JWT>`, schrijfacties met rol `PRINTZ`. `changedById` komt uit de JWT, nooit uit de body. De OpenAPI-paden bevatten de prefix al.
+Basis: `http://localhost:4000/printz`; via de gateway dezelfde `/printz`-prefix. JSON, `Authorization: Bearer <JWT>`, schrijfacties met rol `PRINTZ`. `changedById` komt uit de JWT, nooit uit de body.
 
 | Methode en volledig pad | Invoer | Succes |
 | --- | --- | --- |
@@ -16,7 +16,7 @@ Basis: `http://localhost:4000/printz`; via de gateway dezelfde `/printz`-prefix.
 | PATCH /printz/print-jobs/{id}/status | status | 200, bijgewerkte opdracht, historie en F18-update |
 | POST /printz/print-jobs/{id}/failures | type, reason | 201, FAILED en historie; meta.controlTowerNotified geeft ontvangstbevestiging aan |
 
-De afbeelding noemt controlTowerNotified zonder nesting; de machineleesbare uitwerking plaatst dit onder meta, overeenkomstig de responsenvelop. Fouten hebben `{error: {code, message}}`: 400 VALIDATION_ERROR, 401 UNAUTHORIZED, 403 FORBIDDEN, 404 PRINT_JOB_NOT_FOUND, 409 INVALID_STATUS_TRANSITION / PRINT_JOB_ALREADY_EXISTS, 500 INTERNAL_ERROR. De endpointtabel in de afbeelding bepaalt welke fouten per operatie gelden.
+De afbeelding noemt controlTowerNotified zonder nesting; de uitwerking plaatst dit onder meta, overeenkomstig de responsenvelop. Fouten hebben `{error: {code, message}}`: 400 VALIDATION_ERROR, 401 UNAUTHORIZED, 403 FORBIDDEN, 404 PRINT_JOB_NOT_FOUND, 409 INVALID_STATUS_TRANSITION / PRINT_JOB_ALREADY_EXISTS, 500 INTERNAL_ERROR. De endpointtabel in de afbeelding bepaalt welke fouten per operatie gelden.
 
 `RECEIVED → PRINTING → QUALITY_CHECK → READY_TO_SHIP`. Geen stap overslaan. FAILED kan alleen via /failures vanuit PRINTING of QUALITY_CHECK, met PRINT_FAILURE, CAPACITY_SHORTAGE of QUALITY_REJECTED en een reden. READY_TO_SHIP vereist geslaagde personalisatiecontrole. Na FAILED eindigt de uitvoering; CT beslist over vervolg/herdruk. V1 kent geen automatische reset of herdrukroute.
 

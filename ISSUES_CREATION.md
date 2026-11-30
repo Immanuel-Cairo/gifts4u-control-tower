@@ -44,7 +44,7 @@ Rule of thumb: if you can't finish the artifact in a few hours and describe what
 
 ### 3. Review like code
 
-Commit products as text where possible (Markdown, Mermaid, PlantUML) so diffs are reviewable in a PR, not just an attached image. Open a PR, get a review, merge — same workflow as code.
+Commit products as text where possible (Markdown; diagrammen als draw.io-bestand met PNG-export) so diffs are reviewable in a PR, not just an attached image. Open a PR, get a review, merge — same workflow as code.
 
 ## Part B — Coding issues
 

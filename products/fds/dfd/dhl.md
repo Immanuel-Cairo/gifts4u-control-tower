@@ -2,9 +2,9 @@
 
 Requirements: FR-DHL-01 t/m 05. Onderdeel van #182 / #180.
 
-![DFD DHL / Transport](dhl.svg)
+![DFD DHL / Transport](dhl.png)
 
-[Bewerkbare bron](dhl.puml) · [Stroomcatalogus](../api/flows.md) · [Ontwerpafstemming](../design-consistency.md)
+[Bewerkbare draw.io-bron](dhl.drawio) · [Stroomcatalogus](../api/flows.md) · [Ontwerpafstemming](../design-consistency.md)
 
 Eén organisatieproces met externe partijen. Goederenbewegingen worden als bevestigingsgegevens getoond.
 

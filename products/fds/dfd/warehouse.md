@@ -2,9 +2,9 @@
 
 Requirements: FR-MAG-01 t/m 06. Onderdeel van #182 / #180.
 
-![DFD Magazijn / Voorraad](warehouse.svg)
+![DFD Magazijn / Voorraad](warehouse.png)
 
-[Bewerkbare bron](warehouse.puml) · [Stroomcatalogus](../api/flows.md) · [Ontwerpafstemming](../design-consistency.md)
+[Bewerkbare draw.io-bron](warehouse.drawio) · [Stroomcatalogus](../api/flows.md) · [Ontwerpafstemming](../design-consistency.md)
 
 Eén organisatieproces met externe partijen. Goederenbewegingen worden als bevestigingsgegevens getoond.
 

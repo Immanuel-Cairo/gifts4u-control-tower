@@ -10,9 +10,9 @@ Concept voor review · #187 / #180 · FR-PRT-01 t/m 05.
 
 ## Organisatieoverzicht
 
-![Organisatieproces Printz / Bedrukking](printz.svg)
+![Organisatieproces Printz / Bedrukking](printz.png)
 
-[Bewerkbare UML-bron](printz.puml)
+[Bewerkbare draw.io-bron](printz.drawio)
 
 Het overzicht volgt dezelfde statussen en foutpaden als de referentie. FAILED beëindigt de uitvoering; een herdruk vereist een vervolgbesluit van Control Tower. Een ontbrekende API-bevestiging draait de lokale wijziging niet terug en is geen succesvolle ketenafronding.
 

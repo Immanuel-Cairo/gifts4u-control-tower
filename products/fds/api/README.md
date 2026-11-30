@@ -4,14 +4,14 @@ Concept voor review · #190 / #180. [Stroomcatalogus](flows.md) verbindt DFD-F-I
 
 | Organisatie | Contract | Status |
 | --- | --- | --- |
-| Webshop | [OpenAPI](webshop.openapi.json) | POST /webshop/orders en GET /webshop/orders/{orderId} in lokale PoC; overige routes ontwerp |
-| Import | [OpenAPI](import.openapi.json) | Ontwerp |
-| Magazijn | [OpenAPI](warehouse.openapi.json) | Ontwerp; PoC gebruikt vaste voorraadstub |
-| Printz | [Specificatie v1 en referentie](printz.md) · [OpenAPI](printz.openapi.json) | Vijf routes conform aangeleverde referentie; volledige uitvoering nog ontwerp |
-| DHL | [OpenAPI](dhl.openapi.json) | Ontwerp; geen echte DHL-verbinding |
-| Control Tower | [OpenAPI](control-tower.openapi.json) | POST /control-tower/events en GET /control-tower/orders in lokale PoC; overige routes ontwerp |
+| Webshop | [API-specificatie](webshop.md) | POST /webshop/orders en GET /webshop/orders/{orderId} in lokale PoC; overige routes ontwerp |
+| Import | [API-specificatie](import.md) | Ontwerp |
+| Magazijn | [API-specificatie](warehouse.md) | Ontwerp; PoC gebruikt vaste voorraadstub |
+| Printz | [API-specificatie v1 (referentie)](printz.md) | Vijf routes conform aangeleverde referentie; volledige uitvoering nog ontwerp |
+| DHL | [API-specificatie](dhl.md) | Ontwerp; geen echte DHL-verbinding |
+| Control Tower | [API-specificatie](control-tower.md) | POST /control-tower/events en GET /control-tower/orders in lokale PoC; overige routes ontwerp |
 
-De specificaties gebruiken OpenAPI 3.0.3 met gedeelde [schemas.json](schemas.json). Regenereer ze met `node products/fds/api/build-contracts.mjs`. `x-implementation` maakt voorgestelde en uitgevoerde routes onderscheidbaar. Er zijn geen echte externe serveradressen of credentials opgenomen.
+Elke specificatie is één draw.io-blad (met PNG-export) in de stijl van de Printz-referentie: algemeen, endpoints met F-nummers en status (PoC of ontwerp), gedragsregels, berichtdefinities, foutafhandeling en een JSON-voorbeeld. Er zijn geen afzonderlijke JSON-contractbestanden; de draw.io-specificatie is leidend. Er zijn geen echte externe serveradressen of credentials opgenomen.
 
 ## Uitgevoerde slice
 
@@ -19,7 +19,7 @@ Een order gaat met `Idempotency-Key` naar de Webshop. Order en Order Received-ev
 
 De Control Tower slaat ontvangen event en orderprojectie atomair op. Exact dezelfde eventinhoud geeft 200 en duplicate=true; nieuwe ontvangst geeft 201; een bestaande sleutel met gewijzigde inhoud geeft 409. De projectie bevat geen adres of klantfoto. Bron en gebeurtenistijd zijn zichtbaar; ETA is onbekend en exceptions zijn nog niet geïmplementeerd.
 
-[Ordervoorbeeld](examples/order-request.json) · [Eventvoorbeeld](examples/order-received.json) · [Starten en tests](../../../code/supply-chain-poc/README.md)
+Voorbeeldberichten: [Webshop](webshop.md) (order) · [Control Tower](control-tower.md) (berichtdefinitie OrderReceived) · [Starten en tests](../../../code/supply-chain-poc/README.md)
 
 ## Fouten en gedragsregels
 
