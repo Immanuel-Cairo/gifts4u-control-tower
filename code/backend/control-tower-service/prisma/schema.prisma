@@ -1,0 +1,32 @@
+generator client {
+  provider            = "prisma-client"
+  output              = "../src/generated/prisma"
+  moduleFormat        = "esm"
+  importFileExtension = "js"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+/// One accepted intake event. (source, eventId) is the identity used for deduplication.
+model ReceivedEvent {
+  source     String
+  eventId    String   @map("event_id")
+  orderId    String   @map("order_id")
+  payload    String
+  receivedAt DateTime @default(now()) @map("received_at")
+
+  @@id([source, eventId])
+  @@unique([orderId])
+  @@map("received_events")
+}
+
+/// Read model shown by the Control Tower. Only confirmed facts belong here.
+model OrderView {
+  orderId   String   @id @map("order_id")
+  viewJson  String   @map("view_json")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("order_views")
+}
