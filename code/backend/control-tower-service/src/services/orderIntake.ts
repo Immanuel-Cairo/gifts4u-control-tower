@@ -1,4 +1,5 @@
 import { canonical, HttpError, parseOrderEvent } from '../validation.js';
+import { projectOrder } from './orderProjection.js';
 
 export interface StoredEvent {
   source: string;
@@ -13,6 +14,7 @@ export interface IntakeTx {
   findPayloadByIdentity(source: string, eventId: string): Promise<string | null>;
   hasOrder(orderId: string): Promise<boolean>;
   insertEvent(event: StoredEvent): Promise<void>;
+  insertOrderView(orderId: string, view: unknown): Promise<void>;
 }
 
 export interface IntakeStore {
@@ -38,6 +40,7 @@ export function createIntakeService(store: IntakeStore): IntakeService {
     async receive(body: unknown): Promise<IntakeResult> {
       const event = parseOrderEvent(body);
       const payload = canonical(event);
+      const receivedAt = new Date();
 
       return store.transaction(async (tx) => {
         const existing = await tx.findPayloadByIdentity(event.source, event.eventId);
@@ -57,8 +60,9 @@ export function createIntakeService(store: IntakeStore): IntakeService {
           eventId: event.eventId,
           orderId: event.orderId,
           payload,
-          receivedAt: new Date(),
+          receivedAt,
         });
+        await tx.insertOrderView(event.orderId, projectOrder(event, receivedAt));
 
         return { eventId: event.eventId, orderId: event.orderId, duplicate: false };
       });

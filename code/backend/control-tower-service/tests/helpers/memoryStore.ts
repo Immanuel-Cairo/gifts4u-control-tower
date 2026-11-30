@@ -2,12 +2,15 @@ import type { IntakeStore, IntakeTx, StoredEvent } from '../../src/services/orde
 
 export interface MemoryIntakeStore extends IntakeStore {
   events: StoredEvent[];
+  views: Map<string, unknown>;
 }
 
 export function createMemoryIntakeStore(): MemoryIntakeStore {
   const events: StoredEvent[] = [];
+  const views = new Map<string, unknown>();
   return {
     events,
+    views,
     async transaction<T>(work: (tx: IntakeTx) => Promise<T>): Promise<T> {
       const snapshot = [...events];
       try {
@@ -21,10 +24,14 @@ export function createMemoryIntakeStore(): MemoryIntakeStore {
           async insertEvent(event) {
             events.push(event);
           },
+          async insertOrderView(orderId, view) {
+            views.set(orderId, view);
+          },
         });
       } catch (error) {
         events.length = 0;
         events.push(...snapshot);
+        views.clear();
         throw error;
       }
     },

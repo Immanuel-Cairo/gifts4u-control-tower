@@ -13,6 +13,11 @@ export function createPrismaIntakeStore(db: ControlTowerDb): IntakeStore {
           insertEvent: async (event) => {
             await tx.receivedEvent.create({ data: event });
           },
+          insertOrderView: async (orderId, view) => {
+            await tx.orderView.create({
+              data: { orderId, viewJson: JSON.stringify(view), updatedAt: new Date() },
+            });
+          },
         }),
       );
     },

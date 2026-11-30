@@ -1,10 +1,13 @@
-import express from 'express';
+import express, { Router } from 'express';
 import { errorHandler } from './middleware/errorHandling.js';
 import { createEventsRouter } from './routes/events.js';
+import { createOrdersRouter } from './routes/orders.js';
 import type { IntakeService } from './services/orderIntake.js';
+import type { OrderQueries } from './services/orderQueries.js';
 
 export interface AppOptions {
   intakeService: IntakeService;
+  orderQueries: OrderQueries;
   serviceKey: string;
 }
 
@@ -19,7 +22,10 @@ export function createApp(options?: AppOptions) {
   });
 
   if (options) {
-    app.use('/control-tower', createEventsRouter(options.intakeService, options.serviceKey));
+    const router = Router();
+    router.use(createOrdersRouter(options.orderQueries));
+    router.use(createEventsRouter(options.intakeService, options.serviceKey));
+    app.use('/control-tower', router);
   }
 
   app.use((_req, res) => {

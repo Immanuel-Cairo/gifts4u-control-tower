@@ -3,8 +3,10 @@ import type { AddressInfo } from 'node:net';
 import { afterAll, beforeAll, expect, it } from 'vitest';
 import { createApp } from '../src/app.js';
 import { createIntakeService } from '../src/services/orderIntake.js';
+import { createOrderQueries } from '../src/services/orderQueries.js';
 import { orderReceived, serviceKey } from './helpers/event.js';
 import { createMemoryIntakeStore } from './helpers/memoryStore.js';
+import { createMemoryViewStore } from './helpers/memoryViewStore.js';
 
 let server: Server;
 let baseUrl: string;
@@ -13,7 +15,11 @@ beforeAll(async () => {
   const store = createMemoryIntakeStore();
   await createIntakeService(store).receive(orderReceived());
   await new Promise<void>((resolve) => {
-    server = createApp({ intakeService: createIntakeService(store), serviceKey }).listen(0, '127.0.0.1', resolve);
+    server = createApp({
+      intakeService: createIntakeService(store),
+      orderQueries: createOrderQueries(createMemoryViewStore(store.views)),
+      serviceKey,
+    }).listen(0, '127.0.0.1', resolve);
   });
   baseUrl = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
 });
