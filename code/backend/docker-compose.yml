@@ -2,6 +2,16 @@
 # Each service builds from its own folder and Dockerfile; nothing here is shared config.
 
 services:
+  dhl-service:
+    build: ./dhl-service
+    environment:
+      DATABASE_URL: file:/data/database.sqlite
+      PORT: 4003
+    volumes:
+      - dhl-data:/data
+    ports:
+      - "4003:4003"
+
   car-service:
     build: ./car-service
     environment:
@@ -42,5 +52,6 @@ services:
       - "3000:3000"
 
 volumes:
+  dhl-data:
   car-data:
   auth-data:
