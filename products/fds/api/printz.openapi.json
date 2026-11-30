@@ -2,40 +2,96 @@
   "openapi": "3.0.3",
   "info": {
     "title": "GIFTS4U — Printz",
-    "version": "0.1.0",
-    "description": "Reviewbaar contractvoorstel bij #190/#180. Alleen x-implementation=poc is lokaal geïmplementeerd; andere routes zijn nog ontwerp. Geen externe servers worden verondersteld."
+    "version": "1.0.0",
+    "description": "Machineleesbare versie van de aangeleverde API-specificatie Printz-service v1 (api-specificatie-printz-service.png/.drawio). Basis http://localhost:4000/printz; paden hieronder bevatten /printz. Schrijfacties vereisen PRINTZ en changedById komt uit de JWT. Ontwerp, geen claim van reeds geïmplementeerde routes."
   },
   "paths": {
-    "/printz/jobs": {
+    "/printz/print-jobs": {
+      "get": {
+        "operationId": "listPrintJobs",
+        "summary": "listPrintJobs",
+        "description": "Lijst printopdrachten, optioneel gefilterd op status en orderId.",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "status",
+            "schema": {
+              "$ref": "./schemas.json#/PrintJobStatus"
+            }
+          },
+          {
+            "in": "query",
+            "name": "orderId",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Order-ID"
+            }
+          }
+        ],
+        "x-implementation": "proposed",
+        "responses": {
+          "200": {
+            "description": "Succes",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./schemas.json#/PrintJobList"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_ERROR",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./schemas.json#/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHORIZED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./schemas.json#/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "INTERNAL_ERROR",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./schemas.json#/Error"
+                }
+              }
+            }
+          }
+        }
+      },
       "post": {
         "operationId": "createPrintJob",
         "summary": "createPrintJob",
-        "description": "",
+        "description": "Orders-/Magazijn-service biedt bij Sent to Print orderId, itemId, sku en designUrl aan (F07). Uniek itemId; duplicaat geeft 409 PRINT_JOB_ALREADY_EXISTS. Goederen en ontwerp moeten vóór uitvoering aanwezig zijn (F11); v1 definieert geen afzonderlijk handover-endpoint.",
         "parameters": [],
         "x-implementation": "proposed",
         "responses": {
-          "200": {
-            "description": "Bestaande registratie bij exacte retry",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "./schemas.json#/PrintJob"
-                }
-              }
-            }
-          },
           "201": {
             "description": "Succes",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "./schemas.json#/PrintJob"
+                  "$ref": "./schemas.json#/PrintJobResponse"
                 }
               }
             }
           },
           "400": {
-            "description": "Ongeldige JSON of ontbrekende idempotentiesleutel",
+            "description": "VALIDATION_ERROR",
             "content": {
               "application/json": {
                 "schema": {
@@ -45,27 +101,7 @@
             }
           },
           "401": {
-            "description": "Service-identiteit ontbreekt of is ongeldig",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "./schemas.json#/Error"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Geen rechten",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "./schemas.json#/Error"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Niet gevonden",
+            "description": "UNAUTHORIZED",
             "content": {
               "application/json": {
                 "schema": {
@@ -75,7 +111,7 @@
             }
           },
           "409": {
-            "description": "Conflict: sleutel, voorraad of statusovergang",
+            "description": "INVALID_STATUS_TRANSITION of PRINT_JOB_ALREADY_EXISTS",
             "content": {
               "application/json": {
                 "schema": {
@@ -84,38 +120,8 @@
               }
             }
           },
-          "413": {
-            "description": "Bericht te groot",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "./schemas.json#/Error"
-                }
-              }
-            }
-          },
-          "415": {
-            "description": "Content-Type moet application/json zijn",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "./schemas.json#/Error"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Inhoud voldoet niet aan contract",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "./schemas.json#/Error"
-                }
-              }
-            }
-          },
-          "503": {
-            "description": "Afhankelijkheid of opslag niet beschikbaar",
+          "500": {
+            "description": "INTERNAL_ERROR",
             "content": {
               "application/json": {
                 "schema": {
@@ -130,22 +136,23 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "./schemas.json#/PrintJob"
+                "$ref": "./schemas.json#/PrintJobCreate"
               }
             }
           }
-        }
+        },
+        "x-required-role": "PRINTZ"
       }
     },
-    "/printz/jobs/{jobId}/handover": {
-      "post": {
-        "operationId": "confirmPrintHandover",
-        "summary": "confirmPrintHandover",
-        "description": "",
+    "/printz/print-jobs/{id}": {
+      "get": {
+        "operationId": "readPrintJob",
+        "summary": "readPrintJob",
+        "description": "Printopdracht met volledige statusHistory.",
         "parameters": [
           {
             "in": "path",
-            "name": "jobId",
+            "name": "id",
             "required": true,
             "schema": {
               "type": "string",
@@ -157,47 +164,17 @@
         "x-implementation": "proposed",
         "responses": {
           "200": {
-            "description": "Bestaande registratie bij exacte retry",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "./schemas.json#/Ack"
-                }
-              }
-            }
-          },
-          "201": {
             "description": "Succes",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "./schemas.json#/Ack"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Ongeldige JSON of ontbrekende idempotentiesleutel",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "./schemas.json#/Error"
+                  "$ref": "./schemas.json#/PrintJobResponse"
                 }
               }
             }
           },
           "401": {
-            "description": "Service-identiteit ontbreekt of is ongeldig",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "./schemas.json#/Error"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Geen rechten",
+            "description": "UNAUTHORIZED",
             "content": {
               "application/json": {
                 "schema": {
@@ -207,7 +184,7 @@
             }
           },
           "404": {
-            "description": "Niet gevonden",
+            "description": "PRINT_JOB_NOT_FOUND",
             "content": {
               "application/json": {
                 "schema": {
@@ -216,78 +193,28 @@
               }
             }
           },
-          "409": {
-            "description": "Conflict: sleutel, voorraad of statusovergang",
+          "500": {
+            "description": "INTERNAL_ERROR",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "./schemas.json#/Error"
                 }
-              }
-            }
-          },
-          "413": {
-            "description": "Bericht te groot",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "./schemas.json#/Error"
-                }
-              }
-            }
-          },
-          "415": {
-            "description": "Content-Type moet application/json zijn",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "./schemas.json#/Error"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Inhoud voldoet niet aan contract",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "./schemas.json#/Error"
-                }
-              }
-            }
-          },
-          "503": {
-            "description": "Afhankelijkheid of opslag niet beschikbaar",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "./schemas.json#/Error"
-                }
-              }
-            }
-          }
-        },
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "./schemas.json#/Handover"
               }
             }
           }
         }
       }
     },
-    "/printz/jobs/{jobId}/events": {
-      "post": {
-        "operationId": "recordPrintProgress",
-        "summary": "recordPrintProgress",
-        "description": "Ready to Ship vereist een geslaagde kwaliteitscontrole voor dezelfde opdracht/ontwerpversie.",
+    "/printz/print-jobs/{id}/status": {
+      "patch": {
+        "operationId": "changePrintJobStatus",
+        "summary": "changePrintJobStatus",
+        "description": "Alleen RECEIVED → PRINTING → QUALITY_CHECK → READY_TO_SHIP. Elke wijziging krijgt historie met JWT-actor en tijd en gaat naar CT (F18). READY_TO_SHIP vereist geslaagde personalisatiecontrole en verstuurt één verzendopdracht naar DHL (F12). QUALITY_CHECK is intern, geen bevestigde transportstatus. FAILED mag niet via dit endpoint.",
         "parameters": [
           {
             "in": "path",
-            "name": "jobId",
+            "name": "id",
             "required": true,
             "schema": {
               "type": "string",
@@ -299,27 +226,17 @@
         "x-implementation": "proposed",
         "responses": {
           "200": {
-            "description": "Bestaande registratie bij exacte retry",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "./schemas.json#/Ack"
-                }
-              }
-            }
-          },
-          "201": {
             "description": "Succes",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "./schemas.json#/Ack"
+                  "$ref": "./schemas.json#/PrintJobResponse"
                 }
               }
             }
           },
           "400": {
-            "description": "Ongeldige JSON of ontbrekende idempotentiesleutel",
+            "description": "VALIDATION_ERROR",
             "content": {
               "application/json": {
                 "schema": {
@@ -329,7 +246,7 @@
             }
           },
           "401": {
-            "description": "Service-identiteit ontbreekt of is ongeldig",
+            "description": "UNAUTHORIZED",
             "content": {
               "application/json": {
                 "schema": {
@@ -339,7 +256,7 @@
             }
           },
           "403": {
-            "description": "Geen rechten",
+            "description": "FORBIDDEN",
             "content": {
               "application/json": {
                 "schema": {
@@ -349,7 +266,7 @@
             }
           },
           "404": {
-            "description": "Niet gevonden",
+            "description": "PRINT_JOB_NOT_FOUND",
             "content": {
               "application/json": {
                 "schema": {
@@ -359,7 +276,7 @@
             }
           },
           "409": {
-            "description": "Conflict: sleutel, voorraad of statusovergang",
+            "description": "INVALID_STATUS_TRANSITION of PRINT_JOB_ALREADY_EXISTS",
             "content": {
               "application/json": {
                 "schema": {
@@ -368,38 +285,8 @@
               }
             }
           },
-          "413": {
-            "description": "Bericht te groot",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "./schemas.json#/Error"
-                }
-              }
-            }
-          },
-          "415": {
-            "description": "Content-Type moet application/json zijn",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "./schemas.json#/Error"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Inhoud voldoet niet aan contract",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "./schemas.json#/Error"
-                }
-              }
-            }
-          },
-          "503": {
-            "description": "Afhankelijkheid of opslag niet beschikbaar",
+          "500": {
+            "description": "INTERNAL_ERROR",
             "content": {
               "application/json": {
                 "schema": {
@@ -414,22 +301,23 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "./schemas.json#/PrintProgress"
+                "$ref": "./schemas.json#/PrintJobStatusChange"
               }
             }
           }
-        }
+        },
+        "x-required-role": "PRINTZ"
       }
     },
-    "/printz/jobs/{jobId}/quality-checks": {
+    "/printz/print-jobs/{id}/failures": {
       "post": {
-        "operationId": "recordQualityCheck",
-        "summary": "recordQualityCheck",
-        "description": "",
+        "operationId": "recordPrintFailure",
+        "summary": "recordPrintFailure",
+        "description": "Alleen vanuit PRINTING of QUALITY_CHECK naar FAILED, met historie en uitzondering (F18). READY_TO_SHIP en FAILED weigeren een nieuwe failure. controlTowerNotified blijft false zonder bevestiging; bewaar voor retry. Geen automatische herdruk: Control Tower registreert een bevoegd besluit.",
         "parameters": [
           {
             "in": "path",
-            "name": "jobId",
+            "name": "id",
             "required": true,
             "schema": {
               "type": "string",
@@ -440,28 +328,18 @@
         ],
         "x-implementation": "proposed",
         "responses": {
-          "200": {
-            "description": "Bestaande registratie bij exacte retry",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "./schemas.json#/Ack"
-                }
-              }
-            }
-          },
           "201": {
             "description": "Succes",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "./schemas.json#/Ack"
+                  "$ref": "./schemas.json#/PrintFailureResponse"
                 }
               }
             }
           },
           "400": {
-            "description": "Ongeldige JSON of ontbrekende idempotentiesleutel",
+            "description": "VALIDATION_ERROR",
             "content": {
               "application/json": {
                 "schema": {
@@ -471,7 +349,7 @@
             }
           },
           "401": {
-            "description": "Service-identiteit ontbreekt of is ongeldig",
+            "description": "UNAUTHORIZED",
             "content": {
               "application/json": {
                 "schema": {
@@ -481,7 +359,7 @@
             }
           },
           "403": {
-            "description": "Geen rechten",
+            "description": "FORBIDDEN",
             "content": {
               "application/json": {
                 "schema": {
@@ -491,7 +369,7 @@
             }
           },
           "404": {
-            "description": "Niet gevonden",
+            "description": "PRINT_JOB_NOT_FOUND",
             "content": {
               "application/json": {
                 "schema": {
@@ -501,7 +379,7 @@
             }
           },
           "409": {
-            "description": "Conflict: sleutel, voorraad of statusovergang",
+            "description": "INVALID_STATUS_TRANSITION of PRINT_JOB_ALREADY_EXISTS",
             "content": {
               "application/json": {
                 "schema": {
@@ -510,38 +388,8 @@
               }
             }
           },
-          "413": {
-            "description": "Bericht te groot",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "./schemas.json#/Error"
-                }
-              }
-            }
-          },
-          "415": {
-            "description": "Content-Type moet application/json zijn",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "./schemas.json#/Error"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Inhoud voldoet niet aan contract",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "./schemas.json#/Error"
-                }
-              }
-            }
-          },
-          "503": {
-            "description": "Afhankelijkheid of opslag niet beschikbaar",
+          "500": {
+            "description": "INTERNAL_ERROR",
             "content": {
               "application/json": {
                 "schema": {
@@ -556,11 +404,12 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "./schemas.json#/QualityCheck"
+                "$ref": "./schemas.json#/PrintFailureRequest"
               }
             }
           }
-        }
+        },
+        "x-required-role": "PRINTZ"
       }
     }
   },
@@ -575,13 +424,20 @@
       "BearerAuth": {
         "type": "http",
         "scheme": "bearer",
-        "description": "Voorgestelde productie-authenticatie; niet geïmplementeerd door de PoC."
+        "description": "Voorgestelde productie-authenticatie; niet geïmplementeerd door de PoC.",
+        "bearerFormat": "JWT"
       }
     }
   },
   "security": [
     {
       "BearerAuth": []
+    }
+  ],
+  "servers": [
+    {
+      "url": "http://localhost:4000",
+      "description": "Printz-service; via gateway dezelfde /printz-prefix"
     }
   ]
 }

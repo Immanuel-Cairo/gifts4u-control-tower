@@ -16,14 +16,16 @@ if (Adres en orderregels geldig?) then (ja)
  if (Beschikbaarheid bevestigd?) then (ja)
   :Reserveer aantallen en bevestig leverbelofte;
   :Bewaar order en uitgaand event samen;
-  :Deel Order Received en printopdracht;
+  :Deel Order Received met Control Tower;
+  :Geef order- en ontwerpcontext aan Warehouse voor Printz;
   :Volg bevestigde ketenevents en afwijkingen;
   if (Klantupdate nodig?) then (ja)
-   :Maak en controleer klantbericht;
-   :Verzend of simuleer expliciet en log resultaat;
+   :Vraag klantupdate aan de CT-klantcommunicatiemodule;
+   :Toon het door CT vastgelegde communicatieresultaat;
   endif
   if (Klacht ontvangen?) then (ja)
-   :Registreer klacht; koppel retour, herdruk of vervanging;
+   :Dien klacht in bij CT-klantcommunicatiemodule;
+   :Toon bevestiging en afgesproken vervolgactie;
   endif
  else (nee / onbekend)
   :Toon tekort of onbekende beschikbaarheid;

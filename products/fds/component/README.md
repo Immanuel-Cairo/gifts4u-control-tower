@@ -1,13 +1,24 @@
-# Componentdiagram voor de hele keten
+# Componentdiagram — microservice-architectuur
 
-Concept voor review · #189 / #180. Zes organisatiecomponenten: vijf ketenorganisaties plus Control Tower. De namen volgen de functionele requirementgroepen. API-gateway en authenticatie zijn infrastructuur en tellen niet als organisatie; klantcommunicatie is een cross-servicefunctie, in dit voorstel onder Webshop.
+PR #200 gebruikt het aangeleverde componentdiagram uit `documents/Componentdiagram` als architectuurbasis. Afbeelding en bewerkbare bron zijn ongewijzigd verplaatst; de eerdere afwijkende PlantUML-variant is vervangen.
 
-![Componentdiagram](system.svg)
+![Componentdiagram](system.jpg)
 
-[Bewerkbare UML-bron](system.puml) · [Stroomcatalogus](../api/flows.md) · [Zes OpenAPI-contracten en implementatiestatus](../api/README.md)
+[Bewerkbare draw.io-bron](system.drawio) · [Stroomcatalogus](../api/flows.md) · [API-contracten](../api/README.md) · [Afstemming en bronherkomst](../design-consistency.md)
 
-De bestaande componenttekening onder documents/Componentdiagram blijft referentie. Deze variant voegt de endpointgroepen en de koppeling naar DFD-stroom-ID's toe. De pijlen tonen serviceafhankelijkheden en gegevensuitwisseling; fysieke goederenstromen zijn geen API-calls.
+| Component / verbinding uit de referentie | Interface en verantwoordelijkheid |
+| --- | --- |
+| Webshop-frontend → WebshopService | Orders-API; Orderbeheer en Orderdatabase. POST /webshop/orders en GET /webshop/orders/{orderId}. |
+| WebshopService → WareHouseService | Voorraad-API: /warehouse/stock/{sku} en /warehouse/reservations. |
+| HongKongService ↔ WareHouseService | Import-API: partijen en werkelijk ontvangen aantallen. |
+| WareHouseService → PrintzService | Printopdracht-API: /printz/print-jobs, /{id}, /{id}/status en /{id}/failures. F07 benoemt de logische oorsprong van order/ontwerp bij Webshop; Orders-/Magazijn levert die context aan Printz bij Sent to Print. |
+| HongKongService → DHLService | Zendingen-API voor Hongkong → magazijn; Zendingtracking-INT (F34/F35). |
+| WareHouseService → DHLService | Zendingen-API voor magazijn → Printz; Zendingtracking-NL (F36/F37). |
+| PrintzService → DHLService | Zendingen-API voor Printz → klant; Zendingtracking-NL. POST /dhl/shipments na READY_TO_SHIP (F12). |
+| Alle services → API-gateway → ControlTower | Events-API; eventverwerker ontvangt ketenfeiten/uitzonderingen via /control-tower/events en /control-tower/partner-events (F15–F19). |
+| Dashboard → ControlTower | Dashboard-API; overzicht, uitzonderings- en besluitenbeheer, acties en impact. |
+| Klantcommunicatiemodule binnen ControlTower | Alle services kunnen bijdragen. CT bewaart berichten/resultaten via /control-tower/customer-updates en /control-tower/complaints (F20/F21/F28/F29). Geen zevende service of Webshop-eigenaarschap. |
 
-De uitgevoerde slice is POST /webshop/orders → POST /control-tower/events → GET /control-tower/orders. De twee processen gebruiken aparte persistente opslag en communiceren via HTTP. Magazijnbeschikbaarheid is in deze slice een expliciete teststub. De overige weergegeven API's zijn ontwerpvoorstellen, niet reeds werkende integraties.
+De tekening toont hoofdcomponenten en interfaces; de contracten werken de HTTP-operaties uit. Gateway en authenticatie zijn infrastructuur. De twee trackingcomponenten horen bij één DHLService. Order-, voorraad- en CT-opslag blijven gescheiden. Fysiek vervoer loopt via DHL; een API-aanroep bewijst geen ophaling of aflevering.
 
-Productie moet service-identiteiten, gebruikersrechten, gatewayroutes en netwerktoegang uitwerken. In de lokale PoC beschermt een aparte servicesleutel de ontvangende eventroute; de demo luistert alleen op loopback. Er zijn geen echte partners of klantberichten verbonden.
+De partners zijn gesimuleerde organisaties. De PoC bewijst Webshop → HTTP → Control Tower voor Order Received; de DHL-servicebasis heeft een healthcheck en database. Andere interfaces blijven ontwerp. Deze PR wijzigt geen applicatiegedrag of databases.

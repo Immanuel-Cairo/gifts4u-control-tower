@@ -11,7 +11,8 @@ skinparam packageStyle rectangle
 title Organisatieproces — Leverancier Hongkong / Import
 start
 :Registreer partij, SKU, aantallen en zendingreferentie;
-:Volg transportinformatie en verwachte aankomst;
+:Boek DHL-INT voor Hongkong naar magazijn;
+:Volg DHL-tracking en verwachte aankomst;
 while (Nog niet werkelijk ontvangen?) is (ja)
  if (Douane- of transportvertraging?) then (ja)
   :Registreer uitzondering bij partij;

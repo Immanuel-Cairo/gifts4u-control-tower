@@ -1,16 +1,16 @@
-# Use-case-diagram — Magazijn / Voorraad
+# UCD — Magazijn / Voorraad
 
-Concept voor review · #183 / #180 · FR-MAG-01 t/m 06.
+Requirements: FR-MAG-01 t/m 06. Onderdeel van #183 / #180.
 
 ![UCD Magazijn / Voorraad](warehouse.svg)
 
-[Bewerkbare bron](warehouse.puml)
+[Bewerkbare bron](warehouse.puml) · [Ontwerpafstemming](../design-consistency.md)
 
-De actoren gebruiken de voorziening van deze organisatie. Dit geeft hen geen toegang tot de Control Tower. De systeemgrens omvat de volledige organisatievoorziening; de doelen zijn geen schermen of interne programmeerstappen.
+Primaire actor: Magazijnmedewerker. Ondersteunende actor: Webshop / Orders.
 
-1. Werkelijke goederenontvangst vastleggen.
-2. Voorraad per SKU bekijken.
-3. Voorraad voor orders reserveren.
-4. Voorraadtekort behandelen.
-5. Overdracht aan Printz registreren.
-6. Batchplanning aanpassen.
+- Werkelijke goederenontvangst vastleggen
+- Voorraad per SKU bekijken
+- Voorraad voor orders reserveren
+- Voorraadtekort behandelen
+- DHL-NL boeken en overdracht aan Printz registreren
+- Batchplanning aanpassen

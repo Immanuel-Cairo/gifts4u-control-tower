@@ -1,12 +1,14 @@
 # DFD Level 0 — Printz / Bedrukking
 
-Status: concept voor teamreview. Onderdeel van #182 / #180. Requirements: FR-PRT-01 t/m 05.
+Requirements: FR-PRT-01 t/m 05. Onderdeel van #182 / #180.
 
-![DFD Printz / Bedrukking](printz.svg)
+![DFD Printz / Bedrukking](dfd-printopdracht-uitvoeren.png)
 
-[Bewerkbare bron](printz.puml) · [Gegevensstromen en API-koppeling](../api/flows.md)
+[Bewerkbare bron](dfd-printopdracht-uitvoeren.drawio) · [Stroomcatalogus](../api/flows.md) · [Ontwerpafstemming](../design-consistency.md)
 
-Dit diagram modelleert de hele organisatie als één proces. Externe partijen liggen buiten de grens; fysieke goederenbewegingen zijn als bevestigingsgegevens weergegeven. Er zijn geen Level 1/2-decomposities. Technische endpointkeuzes staan als ontwerpvoorstel in de stroomcatalogus.
+Eén organisatieproces met externe partijen. Goederenbewegingen worden als bevestigingsgegevens getoond.
+
+Dit is de ongewijzigde aangeleverde referentie. F07 heeft Webshop als logische gegevensbron; Warehouse geeft deze context door via de Printopdracht-API. F11 is een logistieke preconditie, geen extra endpoint in het v1-contract. De medewerker bedient de vijf routes in de [Printz-specificatie](../api/printz.md).
 
 | Stroom | Van → naar | Gegevens |
 | --- | --- | --- |

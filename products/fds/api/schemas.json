@@ -19,7 +19,8 @@
     "properties": {
       "orderId": {
         "type": "string",
-        "format": "uuid"
+        "minLength": 1,
+        "description": "Oorspronkelijke order-ID; UUID in de Webshop-PoC"
       }
     },
     "required": [
@@ -439,13 +440,23 @@
         },
         "minItems": 1,
         "maxItems": 100
+      },
+      "printJobs": {
+        "type": "array",
+        "items": {
+          "$ref": "./schemas.json#/PrintJobCreate"
+        },
+        "minItems": 1,
+        "maxItems": 100
       }
     },
     "required": [
       "reservationId",
       "orderId",
-      "lines"
-    ]
+      "lines",
+      "printJobs"
+    ],
+    "description": "Webshop levert per item de order-/ontwerpcontext voor Printz mee. Warehouse controleert orderId, itemId en SKU tegen de reservering en stuurt deze context bij Sent to Print door via F07."
   },
   "ReservationResult": {
     "type": "object",
@@ -684,150 +695,262 @@
       "actorId"
     ]
   },
-  "PrintJob": {
+  "PrintJobCreate": {
     "type": "object",
     "additionalProperties": false,
     "properties": {
-      "jobId": {
-        "type": "string",
-        "format": "uuid"
-      },
       "orderId": {
         "type": "string",
-        "format": "uuid"
+        "minLength": 1,
+        "description": "Oorspronkelijke order-ID"
       },
-      "lineNo": {
-        "type": "integer",
-        "minimum": 1,
-        "maximum": 1000000
+      "itemId": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Unieke item-ID binnen de keten"
       },
       "sku": {
         "type": "string",
         "minLength": 1,
         "description": "SKU"
       },
-      "quantity": {
-        "type": "integer",
-        "minimum": 1,
-        "maximum": 1000000
-      },
-      "designVersion": {
+      "designUrl": {
         "type": "string",
         "minLength": 1,
-        "description": "Goedgekeurde versie"
+        "description": "Goedgekeurd ontwerp; alleen bevoegd toegankelijk",
+        "format": "uri"
       }
     },
     "required": [
-      "jobId",
       "orderId",
-      "lineNo",
+      "itemId",
       "sku",
-      "quantity",
-      "designVersion"
+      "designUrl"
     ]
   },
-  "PrintProgress": {
+  "PrintJobStatus": {
+    "type": "string",
+    "enum": [
+      "RECEIVED",
+      "PRINTING",
+      "QUALITY_CHECK",
+      "READY_TO_SHIP",
+      "FAILED"
+    ]
+  },
+  "PrintJobStatusChange": {
     "type": "object",
     "additionalProperties": false,
     "properties": {
-      "eventId": {
-        "type": "string",
-        "format": "uuid"
-      },
-      "type": {
+      "status": {
         "type": "string",
         "enum": [
-          "printing.started",
-          "ready-to-ship"
+          "PRINTING",
+          "QUALITY_CHECK",
+          "READY_TO_SHIP"
         ]
-      },
-      "occurredAt": {
-        "type": "string",
-        "format": "date-time"
-      },
-      "qualityCheckId": {
-        "type": "string",
-        "format": "uuid"
       }
     },
     "required": [
-      "eventId",
-      "type",
-      "occurredAt"
+      "status"
     ]
   },
-  "QualityCheck": {
+  "PrintJobStatusHistory": {
     "type": "object",
     "additionalProperties": false,
     "properties": {
-      "qualityCheckId": {
-        "type": "string",
-        "format": "uuid"
+      "status": {
+        "$ref": "./schemas.json#/PrintJobStatus"
       },
-      "designVersion": {
-        "type": "string",
-        "minLength": 1,
-        "description": "Gecontroleerde versie"
-      },
-      "quantity": {
-        "type": "integer",
-        "minimum": 1,
-        "maximum": 1000000
-      },
-      "passed": {
-        "type": "boolean"
-      },
-      "checkedAt": {
+      "changedAt": {
         "type": "string",
         "format": "date-time"
       },
-      "actorId": {
+      "changedById": {
         "type": "string",
         "minLength": 1,
-        "description": "Controleur"
+        "description": "Medewerker-ID uit de gevalideerde JWT; geen invoerveld"
       }
     },
     "required": [
-      "qualityCheckId",
-      "designVersion",
-      "quantity",
-      "passed",
-      "checkedAt",
-      "actorId"
+      "status",
+      "changedAt",
+      "changedById"
     ]
   },
-  "ShipmentRequest": {
+  "PrintJob": {
     "type": "object",
     "additionalProperties": false,
     "properties": {
-      "shipmentId": {
+      "id": {
         "type": "string",
         "format": "uuid"
       },
       "orderId": {
         "type": "string",
-        "format": "uuid"
+        "minLength": 1,
+        "description": "Oorspronkelijke order-ID"
       },
-      "jobId": {
+      "itemId": {
         "type": "string",
-        "format": "uuid"
+        "minLength": 1,
+        "description": "Unieke item-ID"
       },
-      "quantity": {
-        "type": "integer",
-        "minimum": 1,
-        "maximum": 1000000
-      },
-      "readyEventId": {
+      "sku": {
         "type": "string",
-        "format": "uuid"
+        "minLength": 1,
+        "description": "SKU"
+      },
+      "designUrl": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Beperkt toegankelijk goedgekeurd ontwerp",
+        "format": "uri"
+      },
+      "status": {
+        "$ref": "./schemas.json#/PrintJobStatus"
+      },
+      "receivedAt": {
+        "type": "string",
+        "format": "date-time"
+      },
+      "printingStartedAt": {
+        "type": "string",
+        "format": "date-time",
+        "nullable": true
+      },
+      "readyAt": {
+        "type": "string",
+        "format": "date-time",
+        "nullable": true
+      },
+      "createdAt": {
+        "type": "string",
+        "format": "date-time"
+      },
+      "updatedAt": {
+        "type": "string",
+        "format": "date-time"
+      },
+      "statusHistory": {
+        "type": "array",
+        "items": {
+          "$ref": "./schemas.json#/PrintJobStatusHistory"
+        }
       }
     },
     "required": [
-      "shipmentId",
+      "id",
       "orderId",
-      "jobId",
-      "quantity",
-      "readyEventId"
+      "itemId",
+      "sku",
+      "designUrl",
+      "status",
+      "receivedAt",
+      "printingStartedAt",
+      "readyAt",
+      "createdAt",
+      "updatedAt",
+      "statusHistory"
+    ]
+  },
+  "PrintJobResponse": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "data": {
+        "$ref": "./schemas.json#/PrintJob"
+      },
+      "meta": {
+        "type": "object",
+        "additionalProperties": true
+      }
+    },
+    "required": [
+      "data"
+    ]
+  },
+  "PrintJobList": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "data": {
+        "type": "array",
+        "items": {
+          "$ref": "./schemas.json#/PrintJob"
+        }
+      },
+      "meta": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "count": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "count"
+        ]
+      }
+    },
+    "required": [
+      "data",
+      "meta"
+    ]
+  },
+  "PrintFailureRequest": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "type": {
+        "type": "string",
+        "enum": [
+          "PRINT_FAILURE",
+          "CAPACITY_SHORTAGE",
+          "QUALITY_REJECTED"
+        ]
+      },
+      "reason": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Omschrijving van storing of afkeuring"
+      }
+    },
+    "required": [
+      "type",
+      "reason"
+    ]
+  },
+  "PrintFailureResponse": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "data": {
+        "allOf": [
+          {
+            "$ref": "./schemas.json#/PrintJob"
+          }
+        ],
+        "description": "Bij succes status FAILED."
+      },
+      "meta": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "controlTowerNotified": {
+            "type": "boolean",
+            "description": "false bij ontbrekende CT-bevestiging; bewaren voor retry"
+          }
+        },
+        "required": [
+          "controlTowerNotified"
+        ]
+      }
+    },
+    "required": [
+      "data",
+      "meta"
     ]
   },
   "Shipment": {
@@ -838,13 +961,34 @@
         "type": "string",
         "format": "uuid"
       },
+      "transportLeg": {
+        "type": "string",
+        "enum": [
+          "IMPORT_WAREHOUSE",
+          "WAREHOUSE_PRINTZ",
+          "PRINTZ_CUSTOMER"
+        ]
+      },
+      "trackingScope": {
+        "type": "string",
+        "enum": [
+          "INT",
+          "NL"
+        ]
+      },
       "orderId": {
         "type": "string",
-        "format": "uuid"
+        "nullable": true
+      },
+      "lotId": {
+        "type": "string",
+        "format": "uuid",
+        "nullable": true
       },
       "status": {
         "type": "string",
         "enum": [
+          "Planned",
           "Ready to Ship",
           "In Transit",
           "Delivered"
@@ -861,7 +1005,10 @@
     },
     "required": [
       "shipmentId",
+      "transportLeg",
+      "trackingScope",
       "orderId",
+      "lotId",
       "status",
       "eta",
       "destination"
@@ -1336,6 +1483,39 @@
       "simulated"
     ]
   },
+  "CommunicationResult": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "messageId": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "orderId": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "state": {
+        "type": "string",
+        "enum": [
+          "draft",
+          "sent",
+          "simulated",
+          "failed"
+        ]
+      },
+      "occurredAt": {
+        "type": "string",
+        "format": "date-time"
+      }
+    },
+    "required": [
+      "messageId",
+      "orderId",
+      "state",
+      "occurredAt"
+    ]
+  },
   "Complaint": {
     "type": "object",
     "additionalProperties": false,
@@ -1388,6 +1568,205 @@
       "duplicate"
     ]
   },
+  "CustomerShipmentRequest": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "shipmentId": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "orderId": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Oorspronkelijke order-ID"
+      },
+      "jobId": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "quantity": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 1000000
+      },
+      "readyEventId": {
+        "type": "string",
+        "format": "uuid"
+      }
+    },
+    "required": [
+      "shipmentId",
+      "orderId",
+      "jobId",
+      "quantity",
+      "readyEventId"
+    ],
+    "description": "F12: alleen Printz na READY_TO_SHIP. jobId verwijst naar PrintJob.id. Het transportbeen is PRINTZ_CUSTOMER, trackingScope NL; server leidt deze af uit bron en berichttype."
+  },
+  "ImportTransportRequest": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "shipmentId": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "lotId": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "transportLeg": {
+        "type": "string",
+        "enum": [
+          "IMPORT_WAREHOUSE"
+        ]
+      },
+      "trackingScope": {
+        "type": "string",
+        "enum": [
+          "INT"
+        ]
+      },
+      "origin": {
+        "$ref": "./schemas.json#/Address"
+      },
+      "destination": {
+        "$ref": "./schemas.json#/Address"
+      },
+      "lines": {
+        "type": "array",
+        "items": {
+          "$ref": "./schemas.json#/OrderLine"
+        },
+        "minItems": 1,
+        "maxItems": 100
+      }
+    },
+    "required": [
+      "shipmentId",
+      "lotId",
+      "transportLeg",
+      "trackingScope",
+      "origin",
+      "destination",
+      "lines"
+    ]
+  },
+  "WarehouseTransportRequest": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "shipmentId": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "orderId": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Order-ID"
+      },
+      "reservationId": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "transportLeg": {
+        "type": "string",
+        "enum": [
+          "WAREHOUSE_PRINTZ"
+        ]
+      },
+      "trackingScope": {
+        "type": "string",
+        "enum": [
+          "NL"
+        ]
+      },
+      "origin": {
+        "$ref": "./schemas.json#/Address"
+      },
+      "destination": {
+        "$ref": "./schemas.json#/Address"
+      },
+      "lines": {
+        "type": "array",
+        "items": {
+          "$ref": "./schemas.json#/OrderLine"
+        },
+        "minItems": 1,
+        "maxItems": 100
+      }
+    },
+    "required": [
+      "shipmentId",
+      "orderId",
+      "reservationId",
+      "transportLeg",
+      "trackingScope",
+      "origin",
+      "destination",
+      "lines"
+    ]
+  },
+  "ShipmentRequest": {
+    "oneOf": [
+      {
+        "$ref": "./schemas.json#/CustomerShipmentRequest"
+      },
+      {
+        "$ref": "./schemas.json#/ImportTransportRequest"
+      },
+      {
+        "$ref": "./schemas.json#/WarehouseTransportRequest"
+      }
+    ],
+    "description": "Eén DHLService met Zendingtracking-NL en Zendingtracking-INT. Geen ontwerpbestand in transportberichten."
+  },
+  "PrintException": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "exceptionId": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "type": {
+        "type": "string",
+        "enum": [
+          "PRINT_FAILURE",
+          "CAPACITY_SHORTAGE",
+          "QUALITY_REJECTED"
+        ]
+      },
+      "reason": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Oorzaak"
+      },
+      "orderId": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Order-ID"
+      },
+      "itemId": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Item-ID"
+      },
+      "printJobId": {
+        "type": "string",
+        "format": "uuid"
+      }
+    },
+    "required": [
+      "exceptionId",
+      "type",
+      "reason",
+      "orderId",
+      "itemId",
+      "printJobId"
+    ]
+  },
   "PartnerEvent": {
     "oneOf": [
       {
@@ -1400,7 +1779,19 @@
         "$ref": "./schemas.json#/StatusEvent"
       },
       {
+        "$ref": "./schemas.json#/ShipmentStatusEvent"
+      },
+      {
+        "$ref": "./schemas.json#/ShipmentEtaEvent"
+      },
+      {
         "$ref": "./schemas.json#/ExceptionEvent"
+      },
+      {
+        "$ref": "./schemas.json#/PrintStatusEvent"
+      },
+      {
+        "$ref": "./schemas.json#/PrintExceptionEvent"
       },
       {
         "$ref": "./schemas.json#/EtaEvent"
@@ -1744,11 +2135,6 @@
       "source": {
         "type": "string",
         "enum": [
-          "webshop",
-          "import",
-          "warehouse",
-          "printz",
-          "dhl",
           "control-tower"
         ]
       },
@@ -1803,6 +2189,310 @@
           "orderId",
           "state",
           "occurredAt"
+        ]
+      }
+    },
+    "required": [
+      "eventId",
+      "source",
+      "type",
+      "aggregateType",
+      "aggregateId",
+      "occurredAt",
+      "data"
+    ],
+    "description": "Interne registratie door de klantcommunicatiemodule van ControlTower; geen apart Webshop-eigenaarschap."
+  },
+  "PrintStatusEvent": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "eventId": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "source": {
+        "type": "string",
+        "enum": [
+          "printz"
+        ]
+      },
+      "type": {
+        "type": "string",
+        "enum": [
+          "print-job.status.changed"
+        ]
+      },
+      "aggregateType": {
+        "type": "string",
+        "enum": [
+          "print-job"
+        ]
+      },
+      "aggregateId": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Bronidentiteit van aggregate"
+      },
+      "occurredAt": {
+        "type": "string",
+        "format": "date-time"
+      },
+      "data": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "printJobId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "orderId": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Order-ID"
+          },
+          "itemId": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Item-ID"
+          },
+          "status": {
+            "$ref": "./schemas.json#/PrintJobStatus"
+          },
+          "changedById": {
+            "type": "string",
+            "minLength": 1,
+            "description": "JWT-actor"
+          }
+        },
+        "required": [
+          "printJobId",
+          "orderId",
+          "itemId",
+          "status",
+          "changedById"
+        ]
+      }
+    },
+    "required": [
+      "eventId",
+      "source",
+      "type",
+      "aggregateType",
+      "aggregateId",
+      "occurredAt",
+      "data"
+    ]
+  },
+  "PrintExceptionEvent": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "eventId": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "source": {
+        "type": "string",
+        "enum": [
+          "printz"
+        ]
+      },
+      "type": {
+        "type": "string",
+        "enum": [
+          "print-job.failed"
+        ]
+      },
+      "aggregateType": {
+        "type": "string",
+        "enum": [
+          "print-job"
+        ]
+      },
+      "aggregateId": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Bronidentiteit van aggregate"
+      },
+      "occurredAt": {
+        "type": "string",
+        "format": "date-time"
+      },
+      "data": {
+        "$ref": "./schemas.json#/PrintException"
+      }
+    },
+    "required": [
+      "eventId",
+      "source",
+      "type",
+      "aggregateType",
+      "aggregateId",
+      "occurredAt",
+      "data"
+    ]
+  },
+  "ShipmentStatusEvent": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "eventId": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "source": {
+        "type": "string",
+        "enum": [
+          "dhl"
+        ]
+      },
+      "type": {
+        "type": "string",
+        "enum": [
+          "shipment.status.confirmed"
+        ]
+      },
+      "aggregateType": {
+        "type": "string",
+        "enum": [
+          "shipment"
+        ]
+      },
+      "aggregateId": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Bronidentiteit van aggregate"
+      },
+      "occurredAt": {
+        "type": "string",
+        "format": "date-time"
+      },
+      "data": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "shipmentId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "transportLeg": {
+            "type": "string",
+            "enum": [
+              "IMPORT_WAREHOUSE",
+              "WAREHOUSE_PRINTZ",
+              "PRINTZ_CUSTOMER"
+            ]
+          },
+          "trackingScope": {
+            "type": "string",
+            "enum": [
+              "INT",
+              "NL"
+            ]
+          },
+          "orderId": {
+            "type": "string",
+            "nullable": true
+          },
+          "lotId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "In Transit",
+              "Delivered"
+            ]
+          },
+          "proofRef": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Gecontroleerd ophaal- of afleverbewijs"
+          }
+        },
+        "required": [
+          "shipmentId",
+          "transportLeg",
+          "trackingScope",
+          "orderId",
+          "lotId",
+          "status",
+          "proofRef"
+        ]
+      }
+    },
+    "required": [
+      "eventId",
+      "source",
+      "type",
+      "aggregateType",
+      "aggregateId",
+      "occurredAt",
+      "data"
+    ],
+    "description": "Trackingfeit voor alle drie trajecten. aggregateId = shipmentId; import gebruikt lotId, binnenlandse trajecten orderId. Geen order-Delivered projecteren bij aflevering van grondstoffen aan magazijn of Printz."
+  },
+  "ShipmentEtaEvent": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "eventId": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "source": {
+        "type": "string",
+        "enum": [
+          "dhl"
+        ]
+      },
+      "type": {
+        "type": "string",
+        "enum": [
+          "shipment.eta.updated"
+        ]
+      },
+      "aggregateType": {
+        "type": "string",
+        "enum": [
+          "shipment"
+        ]
+      },
+      "aggregateId": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Bronidentiteit van aggregate"
+      },
+      "occurredAt": {
+        "type": "string",
+        "format": "date-time"
+      },
+      "data": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "shipmentId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "eta": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Reden"
+          }
+        },
+        "required": [
+          "shipmentId",
+          "eta",
+          "reason"
         ]
       }
     },

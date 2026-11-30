@@ -16,6 +16,8 @@ Voor onderstaande FDS-onderwerpen geldt Mike's Supply Chain-verduidelijking in [
 
 [Opleveringen, dekking, bronnen en reviewpunten](fds/README.md).
 
+De aangeleverde component- en Printz-diagrammen met hun bewerkbare draw.io-bronnen staan in `fds/`. [Ontwerpafstemming](fds/design-consistency.md) verbindt de referenties met alle zes organisatieontwerpen. De Printz API-specificatie hoort bij [fds/api](fds/api/printz.md).
+
 Andere producten uit de projectopdracht blijven van toepassing: persona, journey map, requirements, wireflow, high-fidelity prototype en UXD-testplan/script/bevindingen. Mike's verduidelijking schrapt deze niet.
 
 Het bestaande [Control Tower-prototype](prototype/index.html) en de [walkthrough](prototype/walkthrough.md) blijven referenties.

@@ -7,7 +7,7 @@ Concept voor review · #190 / #180. [Stroomcatalogus](flows.md) verbindt DFD-F-I
 | Webshop | [OpenAPI](webshop.openapi.json) | POST /webshop/orders en GET /webshop/orders/{orderId} in lokale PoC; overige routes ontwerp |
 | Import | [OpenAPI](import.openapi.json) | Ontwerp |
 | Magazijn | [OpenAPI](warehouse.openapi.json) | Ontwerp; PoC gebruikt vaste voorraadstub |
-| Printz | [OpenAPI](printz.openapi.json) | Ontwerp; bestaande GET /printz is nog een lege stub |
+| Printz | [Specificatie v1 en referentie](printz.md) · [OpenAPI](printz.openapi.json) | Vijf routes conform aangeleverde referentie; volledige uitvoering nog ontwerp |
 | DHL | [OpenAPI](dhl.openapi.json) | Ontwerp; geen echte DHL-verbinding |
 | Control Tower | [OpenAPI](control-tower.openapi.json) | POST /control-tower/events en GET /control-tower/orders in lokale PoC; overige routes ontwerp |
 
@@ -23,6 +23,8 @@ De Control Tower slaat ontvangen event en orderprojectie atomair op. Exact dezel
 
 ## Fouten en gedragsregels
 
+Onderstaande generieke regels gelden voor de voorgestelde ketencontracten en PoC. **Printz v1 volgt de eigen [endpointtabel](printz.md)**: onder meer 400 voor validatie, 500 INTERNAL_ERROR, unieke itemId met 409 en JWT-rol PRINTZ. De Printz-referentie voegt geen Idempotency-Key-header of extra handover-/quality-checkroute toe.
+
 | Code | Betekenis |
 | --- | --- |
 | 400 | Ongeldige JSON of ontbrekende/ongeldige aanvraag-ID |
@@ -33,7 +35,9 @@ De Control Tower slaat ontvangen event en orderprojectie atomair op. Exact dezel
 | 422 | Ongeldige inhoud, zoals ontbrekend adres of ongeldige aantallen |
 | 503 | Afhankelijkheid of opslag niet beschikbaar |
 
-Gebruik voor voorgestelde mutaties de resource/event-ID als idempotentiesleutel; de eerste orderaanvraag heeft een aparte Idempotency-Key omdat het order-ID nog niet bestaat. Identiteiten komen uit de toegangscontrole, niet uitsluitend uit een door de cliënt opgegeven source-veld. Een schema valideert structuur; bevoegdheid, bewijs en toegestane statusovergang vereisen aanvullende serverregels.
+Gebruik voor voorgestelde ketenmutaties de resource/event-ID als idempotentiesleutel; de eerste orderaanvraag heeft een aparte Idempotency-Key omdat het order-ID nog niet bestaat. Printz-creatie houdt de referentieregel aan: een reeds bestaande itemId geeft 409. Identiteiten komen uit de toegangscontrole, niet uitsluitend uit een door de cliënt opgegeven source-veld. Een schema valideert structuur; bevoegdheid, bewijs en toegestane statusovergang vereisen aanvullende serverregels.
+
+De klantcommunicatie- en klachtroutes behoren tot Control Tower. DHL heeft één contract voor drie trajecten, met NL/INT-tracking binnen dezelfde service. De [afstemmingsnotitie](../design-consistency.md) legt deze servicegrenzen en de koppeling tussen interne Printz-statussen en ketenevents vast.
 
 De voorraadstub toont geen echte reservering en voorkomt geen overselling tussen echte orders. De lokale services zijn een prototype en worden niet automatisch aangesloten op de bestaande gateway/frontend of op externe organisaties. De volgende integratietaken moeten echte reservering, service-authenticatie, alle partner-events en besluiten realiseren.
 

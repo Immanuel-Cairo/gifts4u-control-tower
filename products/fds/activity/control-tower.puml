@@ -23,8 +23,12 @@ if (Geldig en geen inhoudelijk conflict?) then (ja)
   endif
   :Leg besluit, beslisser, eigenaar en deadline vast;
   :Stuur of wijs actie toe; volg bevestiging;
-  :Bereid klantupdate voor op basis van feiten;
+  :Klantcommunicatiemodule bereidt update voor op basis van feiten;
+  :Verstuur of simuleer expliciet en bewaar communicatieresultaat;
   :Controleer oplossing en sluit exception met reden;
+ endif
+ if (Klacht ontvangen via klantinterface?) then (ja)
+  :Klantcommunicatiemodule registreert klacht en vervolgactie;
  endif
  :Bewaar historie en toon actuele feiten;
 else (nee)

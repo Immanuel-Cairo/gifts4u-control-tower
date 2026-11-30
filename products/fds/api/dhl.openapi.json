@@ -10,7 +10,7 @@
       "post": {
         "operationId": "createShipment",
         "summary": "createShipment",
-        "description": "",
+        "description": "Zendingen-API voor drie trajecten: Hongkong → magazijn (INT), magazijn → Printz (NL), Printz → klant (NL). F12 bevat jobId = PrintJob.id. Alleen dat laatste traject vereist Ready to Ship; de andere beginnen Planned.",
         "parameters": [],
         "x-implementation": "proposed",
         "responses": {
@@ -263,7 +263,7 @@
       "post": {
         "operationId": "recordTransportEvent",
         "summary": "recordTransportEvent",
-        "description": "Bewijs moet bestaan, bij path-shipmentId horen en overeenkomen met pickup/delivery; server controleert bevoegdheid en overgang Ready to Ship → In Transit → Delivered. ETA/exception verandert status niet. Conflicten geven 409.",
+        "description": "Bewijs moet bestaan, bij path-shipmentId horen en overeenkomen met pickup/delivery. Printz → klant: Ready to Ship → In Transit → Delivered; overige trajecten: Planned → In Transit → Delivered. ETA/exception verandert status niet. Conflicten geven 409.",
         "parameters": [
           {
             "in": "path",

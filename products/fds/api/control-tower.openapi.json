@@ -6,6 +6,268 @@
     "description": "Reviewbaar contractvoorstel bij #190/#180. Alleen x-implementation=poc is lokaal geïmplementeerd; andere routes zijn nog ontwerp. Geen externe servers worden verondersteld."
   },
   "paths": {
+    "/control-tower/customer-updates": {
+      "post": {
+        "operationId": "recordCustomerUpdate",
+        "summary": "recordCustomerUpdate",
+        "description": "Klantcommunicatiemodule binnen ControlTower. Alle services kunnen bijdragen via hun events of een bevoegd updateverzoek. Simulated is geen echte verzending; resultaat en historie blijven in CT.",
+        "parameters": [],
+        "x-implementation": "proposed",
+        "responses": {
+          "200": {
+            "description": "Bestaande registratie bij exacte retry",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./schemas.json#/CommunicationResult"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Succes",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./schemas.json#/CommunicationResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Ongeldige JSON of ontbrekende idempotentiesleutel",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./schemas.json#/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Service-identiteit ontbreekt of is ongeldig",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./schemas.json#/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Geen rechten",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./schemas.json#/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Niet gevonden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./schemas.json#/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict: sleutel, voorraad of statusovergang",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./schemas.json#/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Bericht te groot",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./schemas.json#/Error"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Content-Type moet application/json zijn",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./schemas.json#/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Inhoud voldoet niet aan contract",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./schemas.json#/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Afhankelijkheid of opslag niet beschikbaar",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./schemas.json#/Error"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "./schemas.json#/CustomerUpdate"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/control-tower/complaints": {
+      "post": {
+        "operationId": "recordComplaint",
+        "summary": "recordComplaint",
+        "description": "Klantcommunicatiemodule binnen ControlTower, bereikbaar vanuit de klantinterface via de gateway.",
+        "parameters": [],
+        "x-implementation": "proposed",
+        "responses": {
+          "200": {
+            "description": "Bestaande registratie bij exacte retry",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./schemas.json#/Ack"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Succes",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./schemas.json#/Ack"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Ongeldige JSON of ontbrekende idempotentiesleutel",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./schemas.json#/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Service-identiteit ontbreekt of is ongeldig",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./schemas.json#/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Geen rechten",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./schemas.json#/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Niet gevonden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./schemas.json#/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict: sleutel, voorraad of statusovergang",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./schemas.json#/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Bericht te groot",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./schemas.json#/Error"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Content-Type moet application/json zijn",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./schemas.json#/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Inhoud voldoet niet aan contract",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./schemas.json#/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Afhankelijkheid of opslag niet beschikbaar",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./schemas.json#/Error"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "./schemas.json#/Complaint"
+              }
+            }
+          }
+        }
+      }
+    },
     "/control-tower/events": {
       "post": {
         "operationId": "receiveOrderEvent",

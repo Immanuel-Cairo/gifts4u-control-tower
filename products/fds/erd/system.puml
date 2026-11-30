@@ -14,9 +14,10 @@ entity "Order (Webshop)" as Orders {
  * deliveryAddress : restricted data
  * requestId : string <<unique>>
 }
-entity "OrderLine (Webshop)" as Line {
- * orderId : UUID <<PK, FK>>
- * lineNo : integer <<PK>>
+entity "Item / OrderLine (Webshop)" as Line {
+ * itemId : string <<PK>>
+ * orderId : string <<FK>>
+ * lineNo : integer <<unique within order>>
  --
  * sku : string <<FK>>
  * quantity : positive integer
@@ -64,19 +65,33 @@ entity "Reservation (Magazijn)" as Reservation {
  * state : active/released/consumed
 }
 entity "PrintJob (Printz)" as Print {
- * jobId : UUID <<PK>>
+ * id : UUID <<PK>>
  --
- * orderId : UUID <<FK>>
- * lineNo : integer <<FK>>
- * designVersionId : string <<FK>>
- * quantity : positive integer
- * status : confirmed state
- qualityCheckedAt : timestamp
+ * orderId : string <<FK>>
+ * itemId : string <<FK, unique>>
+ * sku : string <<FK>>
+ * designUrl : restricted URI
+ * status : RECEIVED/PRINTING/QUALITY_CHECK/READY_TO_SHIP/FAILED
+ * receivedAt : timestamp
+ printingStartedAt : timestamp
+ readyAt : timestamp
+ * createdAt : timestamp
+ * updatedAt : timestamp
+}
+entity "PrintJobStatusHistory (Printz)" as PrintHistory {
+ * printJobId : UUID <<FK>>
+ --
+ * status : PrintJobStatus
+ * changedAt : timestamp
+ * changedById : userId from JWT
 }
 entity "Shipment (DHL)" as Shipment {
  * shipmentId : UUID <<PK>>
  --
- * orderId : UUID <<FK>>
+ orderId : string <<FK, by leg>>
+ lotId : UUID <<FK, by leg>>
+ * transportLeg : IMPORT_WAREHOUSE/WAREHOUSE_PRINTZ/PRINTZ_CUSTOMER
+ * trackingScope : INT/NL
  * status : confirmed state
  eta : timestamp
  * deliveryAddressRef : restricted reference
@@ -94,7 +109,7 @@ entity "Event (bron + CT-projectie)" as Event {
  * eventId : UUID <<PK>>
  --
  orderId : UUID <<FK, optional>>
- * aggregateType : order/lot/stock/shipment
+ * aggregateType : order/lot/stock/shipment/print-job/exception
  * aggregateId : string
  * type : string
  * occurredAt : timestamp
@@ -135,7 +150,7 @@ entity "Action (CT)" as Action {
  * dueAt : timestamp
  * state : assigned/confirmed/completed
 }
-entity "Communication (Webshop)" as Communication {
+entity "Communication (Control Tower)" as Communication {
  * messageId : UUID <<PK>>
  --
  * orderId : UUID <<FK>>
@@ -152,9 +167,11 @@ Import ||--|{ ImportLine
 SKU ||--o{ ImportLine
 ImportLine ||--o{ Receipt
 Line ||--o{ Reservation
-Line ||--o{ Print
-Design ||--o{ Print
-Orders ||--o{ Shipment
+Line ||--o| Print
+SKU ||--o{ Print
+Print ||--|{ PrintHistory
+Orders |o--o{ Shipment
+Import |o--o{ Shipment
 Shipment ||--o{ Proof
 Orders |o--o{ Event
 Orders ||--o{ Affected
@@ -164,7 +181,9 @@ Decision ||--o{ Action
 Orders ||--o{ Communication
 legend bottom
 * = verplicht. PK/FK zijn logische sleutels; tussen services worden ID's uitgewisseld.
-Event.aggregateId verwijst volgens aggregateType naar order/partij/SKU/zending.
-ImportLine → Receipt gebruikt (lotId, sku); Reservation/PrintJob → OrderLine gebruikt (orderId, lineNo).
+Event.aggregateId verwijst volgens aggregateType naar order/partij/SKU/zending/printjob/exception.
+ImportLine → Receipt gebruikt (lotId, sku); Reservation → Item gebruikt (orderId, lineNo).
+PrintJob → Item gebruikt itemId (uniek); PrintJobStatusHistory blijft apart van integratie-events.
+Printz-orderId is een opaque string; de bestaande Webshop-PoC genereert UUID's.
 endlegend
 @enduml

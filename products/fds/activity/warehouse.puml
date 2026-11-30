@@ -17,8 +17,11 @@ start
 if (Voldoende voorraad onder gelijktijdige controle?) then (ja)
  :Leg reservering atomair vast;
  :Pick en controleer aantallen;
- :Bevestig overdracht aan Printz;
+ :Boek DHL-NL voor magazijn naar Printz;
+ :Maak printopdracht met orderId, itemId, SKU en designUrl;
  :Registreer Sent to Print en deel event;
+ :Volg DHL-tracking en bevestig werkelijke overdracht;
+ :Printz start pas na ontvangst van goederen en ontwerp;
 else (nee)
  :Registreer tekort met order, aantal en eigenaar;
  :Vraag opvolging en aanvulling;

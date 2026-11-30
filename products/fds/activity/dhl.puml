@@ -10,13 +10,21 @@ skinparam rectangleBorderColor #334155
 skinparam packageStyle rectangle
 title Organisatieproces — DHL / Transport
 start
-:Ontvang verzendklare opdracht;
-:Vraag minimale aflevergegevens op;
+:Ontvang transportboeking voor een van drie trajecten;
+if (Printz naar klant?) then (NL)
+ :Controleer READY_TO_SHIP en PrintJob.id;
+ :Vraag minimale aflevergegevens bij Webshop op;
+else (INT / NL)
+ :Hongkong naar magazijn (INT) of magazijn naar Printz (NL);
+ :Controleer oorsprong, bestemming en partij/reservering;
+ :Registreer Planned;
+endif
 :Plan capaciteit en vervoer;
 if (Adres geldig en capaciteit beschikbaar?) then (ja)
  :Wacht op werkelijk uitgevoerde ophaling;
  :Controleer ophaalbewijs en registreer In Transit;
  :Deel bevestigd event met Control Tower;
+ :Maak tracking beschikbaar voor opdrachtgever;
  :Volg vervoer en wijzig ETA als schatting;
  :Voer afleverpoging uit;
  if (Aflevering geslaagd met bewijs?) then (ja)

@@ -5,15 +5,12 @@ skinparam shadowing false
 skinparam defaultFontName SansSerif
 skinparam defaultFontSize 14
 skinparam ArrowColor #475569
-skinparam rectangleBackgroundColor #F1F5F9
-skinparam rectangleBorderColor #334155
-skinparam packageStyle rectangle
-title UCD — DHL / Transport
 left to right direction
+title UCD — DHL / Transport
 actor "DHL-planner of medewerker" as User
 actor "Ontvanger" as Support
 rectangle "DHL / Transport" {
-usecase "Zending en vervoersfase bekijken" as UC0
+usecase "Drie transporttrajecten en\nvervoersfase bekijken" as UC0
 usecase "Capaciteit plannen" as UC1
 usecase "Ophaling bevestigen" as UC2
 usecase "Aflevering met bewijs bevestigen" as UC3

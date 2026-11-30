@@ -20,6 +20,8 @@ Dit is meer dan een statusveld wijzigen: de service controleert bevoegdheid, bew
 
 ## Afbakening
 
+Deze gedetailleerde specificatie beschrijft het traject **Printz → klant (NL)**. De organisatiebrede [activity](../activity/dhl.md), [DFD](../dfd/dhl.md) en [API](../api/dhl.openapi.json) dekken daarnaast Hongkong → magazijn (INT) en magazijn → Printz (NL), binnen dezelfde DHLService. Die eerdere transporten beginnen met Planned en gebruiken partij-/reserveringscontext; zij vereisen geen Printz READY_TO_SHIP.
+
 Eén uitvoering verwerkt **één transportgebeurtenis voor één zending**: een ophaling of een aflevering. De fysieke rit en de tijd tussen ophalen en afleveren vallen buiten deze uitvoering. Voor aflevering start de medewerker later een nieuwe uitvoering.
 
 Het aanmaken van een zending, capaciteitsplanning (FR-DHL-03), adres-/afleverproblemen (FR-DHL-04), ETA-wijzigingen (FR-DHL-05) en klantberichten zijn afzonderlijke use cases. Een mislukte afleverpoging is geen succesvolle aflevering en mag dus geen `Delivered` opleveren. Deze use case wijzigt geen ETA, oorspronkelijke leverbelofte, adres of klantontwerp.

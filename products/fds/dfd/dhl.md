@@ -1,12 +1,12 @@
 # DFD Level 0 — DHL / Transport
 
-Status: concept voor teamreview. Onderdeel van #182 / #180. Requirements: FR-DHL-01 t/m 05.
+Requirements: FR-DHL-01 t/m 05. Onderdeel van #182 / #180.
 
 ![DFD DHL / Transport](dhl.svg)
 
-[Bewerkbare bron](dhl.puml) · [Gegevensstromen en API-koppeling](../api/flows.md)
+[Bewerkbare bron](dhl.puml) · [Stroomcatalogus](../api/flows.md) · [Ontwerpafstemming](../design-consistency.md)
 
-Dit diagram modelleert de hele organisatie als één proces. Externe partijen liggen buiten de grens; fysieke goederenbewegingen zijn als bevestigingsgegevens weergegeven. Er zijn geen Level 1/2-decomposities. Technische endpointkeuzes staan als ontwerpvoorstel in de stroomcatalogus.
+Eén organisatieproces met externe partijen. Goederenbewegingen worden als bevestigingsgegevens getoond.
 
 | Stroom | Van → naar | Gegevens |
 | --- | --- | --- |
@@ -16,3 +16,7 @@ Dit diagram modelleert de hele organisatie als één proces. Externe partijen li
 | F19 | DHL / Transport → Control Tower | Ophaling, aflevering, ETA of transportuitzondering |
 | F27 | Control Tower → DHL / Transport | Vastgelegde transportactie en eigenaar |
 | F33 | DHL / Transport → Control Tower | Eigenaarfilter voor transportacties |
+| F34 | Leverancier Hongkong / Import → DHL / Transport | Transportboeking Hongkong naar magazijn (INT) |
+| F35 | DHL / Transport → Leverancier Hongkong / Import | Geregistreerde importzending en trackinggegevens |
+| F36 | Magazijn / Voorraad → DHL / Transport | Transportboeking magazijn naar Printz (NL) |
+| F37 | DHL / Transport → Magazijn / Voorraad | Geregistreerde binnenlandse zending en trackinggegevens |

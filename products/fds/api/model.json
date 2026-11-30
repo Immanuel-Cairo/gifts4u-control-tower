@@ -4,16 +4,16 @@
       "id": "webshop",
       "name": "Webshop / Orders",
       "actor": "B2B- of B2C-klant",
-      "req": "FR-WEB-01 t/m 06; FR-KLM-01 t/m 05",
+      "req": "FR-WEB-01 t/m 06",
       "issue": 184,
       "goals": [
         "Bestelling plaatsen",
         "Beschikbaarheid en leverbelofte bekijken",
         "Goedgekeurd ontwerp koppelen",
         "Orderbevestiging ontvangen",
-        "Klantupdate en klacht afhandelen"
+        "Klantupdate en klacht via Control Tower afhandelen"
       ],
-      "support": "Klantenservicemedewerker",
+      "support": "Control Tower-klantcommunicatiemodule",
       "supportGoals": [
         4
       ]
@@ -25,7 +25,7 @@
       "req": "FR-IMP-01 t/m 05",
       "goals": [
         "Inkomende partij registreren",
-        "Transport en verwachte aankomst volgen",
+        "DHL-INT boeken en verwachte aankomst volgen",
         "Douane- of transportvertraging melden",
         "Getroffen orders en impact bekijken",
         "Werkelijke ontvangst doorgeven"
@@ -46,7 +46,7 @@
         "Voorraad per SKU bekijken",
         "Voorraad voor orders reserveren",
         "Voorraadtekort behandelen",
-        "Overdracht aan Printz registreren",
+        "DHL-NL boeken en overdracht aan Printz registreren",
         "Batchplanning aanpassen"
       ],
       "support": "Webshop / Orders",
@@ -58,7 +58,7 @@
     {
       "id": "printz",
       "name": "Printz / Bedrukking",
-      "actor": "Printoperator",
+      "actor": "Printz-medewerker (PRINTZ)",
       "req": "FR-PRT-01 t/m 05",
       "goals": [
         "Printopdracht en ontwerp controleren",
@@ -67,9 +67,12 @@
         "Personalisatie en aantallen controleren",
         "Verzendklaar melden"
       ],
-      "support": "Magazijn / Voorraad",
+      "support": "Control Tower",
       "supportGoals": [
-        0
+        1,
+        2,
+        3,
+        4
       ]
     },
     {
@@ -79,7 +82,7 @@
       "req": "FR-DHL-01 t/m 05",
       "issue": 185,
       "goals": [
-        "Zending en vervoersfase bekijken",
+        "Drie transporttrajecten en vervoersfase bekijken",
         "Capaciteit plannen",
         "Ophaling bevestigen",
         "Aflevering met bewijs bevestigen",
@@ -96,7 +99,7 @@
       "id": "control-tower",
       "name": "Control Tower",
       "actor": "Control Tower-beheerder",
-      "req": "FR-CT-01 t/m 11; NFR-01 t/m 08",
+      "req": "FR-CT-01 t/m 11; FR-KLM-01 t/m 05; NFR-01 t/m 08",
       "issue": 186,
       "goals": [
         "Ketenoverzicht en filters bekijken",
@@ -104,7 +107,8 @@
         "Uitzonderingen en impact beoordelen",
         "Bevoegd genomen besluit vastleggen",
         "Actie en eigenaar opvolgen",
-        "Klantupdate voorbereiden en volgen"
+        "Klantupdate versturen of simuleren en loggen",
+        "Klacht registreren en opvolgen"
       ],
       "support": "Partner-API’s",
       "supportGoals": [
@@ -151,7 +155,7 @@
       "F05",
       "webshop",
       "warehouse",
-      "Reserveringsverzoek met order-ID en regels",
+      "Reservering met orderregels en Printz-item-/ontwerpcontext",
       "POST /warehouse/reservations",
       "Reservation"
     ],
@@ -168,8 +172,8 @@
       "webshop",
       "printz",
       "Orderregels en goedgekeurde ontwerpversie",
-      "POST /printz/jobs",
-      "PrintJob"
+      "POST /printz/print-jobs",
+      "PrintJobCreate"
     ],
     [
       "F08",
@@ -200,7 +204,7 @@
       "warehouse",
       "printz",
       "Bevestigde overdracht en gereserveerde aantallen",
-      "POST /printz/jobs/{jobId}/handover",
+      "Logistieke preconditie; geen aparte HTTP-route in Printz v1",
       "Handover"
     ],
     [
@@ -209,7 +213,7 @@
       "dhl",
       "Verzendklare opdracht, order-ID en aantallen",
       "POST /dhl/shipments",
-      "ShipmentRequest"
+      "CustomerShipmentRequest"
     ],
     [
       "F13",
@@ -269,19 +273,19 @@
     ],
     [
       "F20",
-      "control-tower",
       "webshop",
-      "Goedgekeurde klantupdate met eventreferentie",
-      "POST /webshop/customer-updates",
+      "control-tower",
+      "Klantupdateverzoek met eventreferentie",
+      "POST /control-tower/customer-updates",
       "CustomerUpdate"
     ],
     [
       "F21",
-      "webshop",
       "control-tower",
-      "Communicatielog: resultaat en verzendstatus",
-      "POST /control-tower/partner-events",
-      "PartnerEvent"
+      "webshop",
+      "Communicatieresultaat en verzendstatus",
+      "response POST /control-tower/customer-updates",
+      "CommunicationResult"
     ],
     [
       "F22",
@@ -334,14 +338,14 @@
     [
       "F28",
       "customer",
-      "webshop",
+      "control-tower",
       "Klacht en orderreferentie",
-      "POST /webshop/complaints",
+      "POST /control-tower/complaints",
       "Complaint"
     ],
     [
       "F29",
-      "webshop",
+      "control-tower",
       "customer",
       "Klantupdate of klachtbevestiging",
       "response / klantcommunicatie",
@@ -378,6 +382,10 @@
       "Eigenaarfilter voor transportacties",
       "GET /control-tower/actions?owner=dhl",
       "ActionQuery"
-    ]
+    ],
+    ["F34", "import", "dhl", "Transportboeking Hongkong naar magazijn (INT)", "POST /dhl/shipments", "ImportTransportRequest"],
+    ["F35", "dhl", "import", "Geregistreerde importzending en trackinggegevens", "response POST /dhl/shipments", "Shipment"],
+    ["F36", "warehouse", "dhl", "Transportboeking magazijn naar Printz (NL)", "POST /dhl/shipments", "WarehouseTransportRequest"],
+    ["F37", "dhl", "warehouse", "Geregistreerde binnenlandse zending en trackinggegevens", "response POST /dhl/shipments", "Shipment"]
   ]
 }
