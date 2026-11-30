@@ -1,56 +1,21 @@
-# sv
+# GIFTS-4-U Control Tower demo frontend
 
-Everything you need to build a Svelte project, powered by [`sv`](https://github.com/sveltejs/cli).
+Minimale SvelteKit-pagina die de lokale demo zichtbaar maakt. De browser praat alleen met deze Svelte-app; de server van de app praat via de API-gateway met webshop, Control Tower, Printz en DHL.
 
-## Creating a project
+## Starten
 
-If you're seeing this, you've probably already done this step. Congrats!
-
-```sh
-# create a new project
-npx sv create my-app
-```
-
-To recreate this project with the same configuration:
-
-```sh
-# recreate this project
-npx sv@1.1.1 create --template minimal --types ts --add eslint prettier tailwindcss="plugins:typography" --install npm svelte
-```
-
-## Adding features
-
-Add features to your project with `sv add`:
-
-```sh
-npx sv add
-```
-
-For example, to add Tailwind CSS:
-
-```sh
-npx sv add tailwindcss
-```
-
-## Developing
-
-Once you've created a project and installed dependencies with `npm install` (or `pnpm install` or `yarn`), start a development server:
-
-```sh
+```bash
+cp .env.example .env
+npm install
 npm run dev
-
-# or start the server and open the app in a new browser tab
-npm run dev -- --open
 ```
 
-## Building
+Open daarna `http://localhost:5173`. Zet `GATEWAY_SERVICE_API_URL` in `.env` als de gateway ergens anders draait (standaard `http://localhost:3000`).
 
-To create a production version of your app:
+## Wat de pagina doet
 
-```sh
-npm run build
-```
+1. `POST /webshop/orders` via de gateway met een formulier (SKU, aantal, klanttype, ontwerpversie, beloofde datum).
+2. De webshop publiceert `order.received`; de Control Tower projecteert de order.
+3. De pagina toont `GET /control-tower/orders`, `GET /printz/` en `GET /dhl/shipments`.
 
-You can preview the production build with `npm run preview`.
-
-> To deploy your app, you may need to install an [adapter](https://svelte.dev/docs/kit/adapters) for your target environment.
+Als een service niet draait, blijft de pagina werken en toont ze per onderdeel een melding. Zie `docs/demo-runbook.md` voor de volledige startvolgorde.
