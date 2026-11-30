@@ -18,6 +18,7 @@ jobs:
           - printz-service
           - webshop-service
           - dhl-service
+          - control-tower-service
 
     defaults:
       run:
@@ -37,3 +38,37 @@ jobs:
       - run: npm run build
 
       - run: npm test
+
+  gateway:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: code/backend/api-gateway-service
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - run: npm ci
+
+      - run: npm run build
+
+  frontend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: code/frontend/svelte
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - run: npm ci
+
+      - run: npm run check
+
+      - run: npm run build
