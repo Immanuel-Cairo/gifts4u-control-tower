@@ -6,7 +6,7 @@ Concept voor review · #186 / #180. Primaire actor: **Control Tower-beheerder**.
 
 De beheerder ziet de laatst bevestigde ketengegevens, onderscheidt die van prognoses en uitzonderingen, en volgt een noodzakelijke actie op. Eén uitvoering begint bij het beoordelen van een order of uitzondering en eindigt bij een vastgelegde actie of beoordeling zonder actie. Externe productie- en vervoershandelingen worden niet door de Control Tower als voltooid aangenomen.
 
-Bronnen: FR-CT-01/02/03/04/06/07/08/09/10/11, NFR-01/02/03/04/07/08; stories #146–#154, #159–#162, #165–#166 en #170–#179. [UCD](../ucd/control-tower.md), [proces](../activity/control-tower.md), [DFD](../dfd/control-tower.md), [API](../api/control-tower.openapi.json).
+Bronnen: FR-CT-01/02/03/04/06/07/08/09/10/11, NFR-01/02/03/04/07/08; stories #146–#154, #159–#162, #165–#166 en #170–#179. [UCD](../ucd/control-tower.md), [proces](../activity/control-tower.md), [DFD](../dfd/control-tower.md), [API](../api/control-tower.md).
 
 ## Trigger, pre- en postcondities
 
@@ -26,7 +26,7 @@ Bronnen: FR-CT-01/02/03/04/06/07/08/09/10/11, NFR-01/02/03/04/07/08; stories #14
 | H5 | Beheerder | Beoordeelt oorzaak, getroffen orders, mogelijke impact, urgentie en eigenaar. |
 | H6 | Beheerder | Vraagt indien nodig een bevoegd besluit buiten het systeem en legt besluit, beslisser en onderbouwing vast. |
 | H7 | Control Tower | Controleert bevoegdheid en actuele exceptionversie; bewaart besluit/actie met eigenaar en deadline. |
-| H8 | Beheerder | Volgt partnerbevestiging op; laat een klantupdate voorbereiden op basis van feiten of expliciet onbekende ETA. |
+| H8 | Beheerder / CT-klantcommunicatiemodule | Volgt partnerbevestiging op; laat een klantupdate versturen of expliciet simuleren op basis van feiten of onbekende ETA. Control Tower bewaart het communicatieresultaat. |
 | H9 | Beheerder | Sluit de uitzondering pas na gecontroleerde oplossing, met reden en historie. |
 
 ## Alternatieven en herstel
@@ -46,7 +46,7 @@ Bronnen: FR-CT-01/02/03/04/06/07/08/09/10/11, NFR-01/02/03/04/07/08; stories #14
 ## Acceptatiecriteria
 
 1. Hetzelfde oorspronkelijke order-ID verbindt alle relevante ontvangen events en de orderhistorie.
-2. Een printstoring bij status Printing creëert een exception zonder de status te vervangen.
+2. Een printstoring vanuit PRINTING of QUALITY_CHECK zet de lokale PrintJob op FAILED, met historie en exception. Control Tower registreert dit feit apart van de laatst bevestigde keten-/transportstatus en beslist over vervolgwerk; geen automatische herdruk.
 3. ETA, oorspronkelijke belofte, confirmed status en synchronisatie zijn afzonderlijke velden en herkenbaar in de UI.
 4. Een exact opnieuw ontvangen event verschijnt eenmaal, ook na herstart; een inhoudelijk conflict overschrijft geen eerdere registratie.
 5. Elk besluit noemt de bevoegde beslisser, actor, betrokken order/exception, eigenaar, deadline en tijdstip.

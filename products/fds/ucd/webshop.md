@@ -1,17 +1,15 @@
-# Use-case-diagram — Webshop / Orders
+# UCD — Webshop / Orders
 
-Concept voor review · #183 / #180 · FR-WEB-01 t/m 06; FR-KLM-01 t/m 05.
+Requirements: FR-WEB-01 t/m 06. Onderdeel van #183 / #180.
 
-![UCD Webshop / Orders](webshop.svg)
+![UCD Webshop / Orders](webshop.png)
 
-[Bewerkbare bron](webshop.puml)
+[Bewerkbare draw.io-bron](webshop.drawio) · [Ontwerpafstemming](../design-consistency.md)
 
-De actoren gebruiken de voorziening van deze organisatie. Dit geeft hen geen toegang tot de Control Tower. De systeemgrens omvat de volledige organisatievoorziening; de doelen zijn geen schermen of interne programmeerstappen.
+Primaire actor: B2B- of B2C-klant. Ondersteunende actor: Control Tower-klantcommunicatiemodule.
 
-1. Bestelling plaatsen.
-2. Beschikbaarheid en leverbelofte bekijken.
-3. Goedgekeurd ontwerp koppelen.
-4. Orderbevestiging ontvangen.
-5. Klantupdate en klacht afhandelen.
-
-Klantcommunicatie en klachten zijn hier onder de Webshop geplaatst als expliciete ontwerpkeuze. Bevestig deze verantwoordelijkheid met het team; maak er niet zonder afspraak een zevende organisatie van.
+- Bestelling plaatsen
+- Beschikbaarheid en leverbelofte bekijken
+- Goedgekeurd ontwerp koppelen
+- Orderbevestiging ontvangen
+- Klantupdate en klacht via Control Tower afhandelen

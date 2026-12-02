@@ -1,18 +1,18 @@
 # DFD Level 0 — Magazijn / Voorraad
 
-Status: concept voor teamreview. Onderdeel van #182 / #180. Requirements: FR-MAG-01 t/m 06.
+Requirements: FR-MAG-01 t/m 06. Onderdeel van #182 / #180.
 
-![DFD Magazijn / Voorraad](warehouse.svg)
+![DFD Magazijn / Voorraad](warehouse.png)
 
-[Bewerkbare bron](warehouse.puml) · [Gegevensstromen en API-koppeling](../api/flows.md)
+[Bewerkbare draw.io-bron](warehouse.drawio) · [Stroomcatalogus](../api/flows.md) · [Ontwerpafstemming](../design-consistency.md)
 
-Dit diagram modelleert de hele organisatie als één proces. Externe partijen liggen buiten de grens; fysieke goederenbewegingen zijn als bevestigingsgegevens weergegeven. Er zijn geen Level 1/2-decomposities. Technische endpointkeuzes staan als ontwerpvoorstel in de stroomcatalogus.
+Eén organisatieproces met externe partijen. Goederenbewegingen worden als bevestigingsgegevens getoond.
 
 | Stroom | Van → naar | Gegevens |
 | --- | --- | --- |
 | F03 | Webshop / Orders → Magazijn / Voorraad | SKU voor beschikbaarheidscontrole |
 | F04 | Magazijn / Voorraad → Webshop / Orders | Fysieke, gereserveerde en beschikbare voorraad |
-| F05 | Webshop / Orders → Magazijn / Voorraad | Reserveringsverzoek met order-ID en regels |
+| F05 | Webshop / Orders → Magazijn / Voorraad | Reservering met orderregels en Printz-item-/ontwerpcontext |
 | F06 | Magazijn / Voorraad → Webshop / Orders | Reservering of tekort met ontbrekend aantal |
 | F09 | Leverancier Hongkong / Import → Magazijn / Voorraad | Bevestigde ontvangst: receipt-ID, SKU en werkelijk aantal |
 | F10 | Magazijn / Voorraad → Leverancier Hongkong / Import | Verwerkte ontvangst of registratiefout |
@@ -20,3 +20,5 @@ Dit diagram modelleert de hele organisatie als één proces. Externe partijen li
 | F17 | Magazijn / Voorraad → Control Tower | Voorraadsnapshot, Stock Received of Sent to Print |
 | F25 | Control Tower → Magazijn / Voorraad | Vastgelegde voorraadactie en eigenaar |
 | F31 | Magazijn / Voorraad → Control Tower | Eigenaarfilter voor voorraadacties |
+| F36 | Magazijn / Voorraad → DHL / Transport | Transportboeking magazijn naar Printz (NL) |
+| F37 | DHL / Transport → Magazijn / Voorraad | Geregistreerde binnenlandse zending en trackinggegevens |

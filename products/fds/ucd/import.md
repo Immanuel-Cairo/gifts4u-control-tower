@@ -1,15 +1,15 @@
-# Use-case-diagram — Leverancier Hongkong / Import
+# UCD — Leverancier Hongkong / Import
 
-Concept voor review · #183 / #180 · FR-IMP-01 t/m 05.
+Requirements: FR-IMP-01 t/m 05. Onderdeel van #183 / #180.
 
-![UCD Leverancier Hongkong / Import](import.svg)
+![UCD Leverancier Hongkong / Import](import.png)
 
-[Bewerkbare bron](import.puml)
+[Bewerkbare draw.io-bron](import.drawio) · [Ontwerpafstemming](../design-consistency.md)
 
-De actoren gebruiken de voorziening van deze organisatie. Dit geeft hen geen toegang tot de Control Tower. De systeemgrens omvat de volledige organisatievoorziening; de doelen zijn geen schermen of interne programmeerstappen.
+Primaire actor: Importcoördinator. Ondersteunende actor: Leverancier / transportbron.
 
-1. Inkomende partij registreren.
-2. Transport en verwachte aankomst volgen.
-3. Douane- of transportvertraging melden.
-4. Getroffen orders en impact bekijken.
-5. Werkelijke ontvangst doorgeven.
+- Inkomende partij registreren
+- DHL-INT boeken en verwachte aankomst volgen
+- Douane- of transportvertraging melden
+- Getroffen orders en impact bekijken
+- Werkelijke ontvangst doorgeven

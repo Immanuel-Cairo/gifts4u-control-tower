@@ -6,7 +6,7 @@ Concept voor review · #184 / #180. Organisatie: Webshop / Orders. Primaire acto
 
 Een geldige bestelling krijgt één blijvend order-ID, een controleerbare leverbelofte en een herleidbaar Order Received-event. Eén uitvoering accepteert één order; betaling, bedrukking, vervoer en latere klantcommunicatie vallen buiten deze uitvoering. Dit is één use-case-specificatie voor de Webshop, geen claim dat alle webshopdoelen zijn geïmplementeerd.
 
-Bronnen: FR-WEB-01/02/03/04/05/06, NFR-02/03/04/07; stories #90–#98 en #167. [Organisatie-UCD](../ucd/webshop.md), [organisatieproces](../activity/webshop.md), [DFD](../dfd/webshop.md), [API](../api/webshop.openapi.json).
+Bronnen: FR-WEB-01/02/03/04/05/06, NFR-02/03/04/07; stories #90–#98 en #167. [Organisatie-UCD](../ucd/webshop.md), [organisatieproces](../activity/webshop.md), [DFD](../dfd/webshop.md), [API](../api/webshop.md).
 
 ## Trigger en voorwaarden
 

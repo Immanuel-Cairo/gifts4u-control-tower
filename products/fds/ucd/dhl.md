@@ -1,16 +1,16 @@
-# Use-case-diagram — DHL / Transport
+# UCD — DHL / Transport
 
-Concept voor review · #183 / #180 · FR-DHL-01 t/m 05.
+Requirements: FR-DHL-01 t/m 05. Onderdeel van #183 / #180.
 
-![UCD DHL / Transport](dhl.svg)
+![UCD DHL / Transport](dhl.png)
 
-[Bewerkbare bron](dhl.puml)
+[Bewerkbare draw.io-bron](dhl.drawio) · [Ontwerpafstemming](../design-consistency.md)
 
-De actoren gebruiken de voorziening van deze organisatie. Dit geeft hen geen toegang tot de Control Tower. De systeemgrens omvat de volledige organisatievoorziening; de doelen zijn geen schermen of interne programmeerstappen.
+Primaire actor: DHL-planner of medewerker. Ondersteunende actor: Ontvanger.
 
-1. Zending en vervoersfase bekijken.
-2. Capaciteit plannen.
-3. Ophaling bevestigen.
-4. Aflevering met bewijs bevestigen.
-5. Afleverprobleem behandelen.
-6. ETA en uitzondering delen.
+- Drie transporttrajecten en vervoersfase bekijken
+- Capaciteit plannen
+- Ophaling bevestigen
+- Aflevering met bewijs bevestigen
+- Afleverprobleem behandelen
+- ETA en uitzondering delen
