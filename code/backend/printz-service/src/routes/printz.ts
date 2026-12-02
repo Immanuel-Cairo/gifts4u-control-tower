@@ -5,6 +5,6 @@ import {asyncHandler} from '../middleware/errorHandling.js';
 export const printzRouter = Router();
 
 printzRouter.get('/', asyncHandler(async (_req, res) => {
-    const orders = await printZService.getAllOrders();
-    res.json({data: orders, meta: {count: orders.length}});
+    const printJobs = await printZService.getPrintJob();
+    res.json({data: printJobs, meta: {count: printJobs.length}});
 }));

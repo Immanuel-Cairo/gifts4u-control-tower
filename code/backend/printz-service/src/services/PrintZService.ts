@@ -1,7 +1,9 @@
+import {prisma} from '../lib/prisma.js';
+
 export class PrintZService {
-    async getAllOrders() {
-        //alle orders met status printz ophalen
-        return []
+
+    async getPrintJob() {
+        return prisma.printJob.findMany()
     }
 
     async CreatePrintJob() {
