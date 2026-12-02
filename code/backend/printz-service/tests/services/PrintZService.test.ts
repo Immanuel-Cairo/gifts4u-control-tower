@@ -2,11 +2,11 @@ import { describe, it, expect } from 'vitest';
 import { PrintZService } from '../../src/services/PrintZService.js';
 
 describe('PrintZService', () => {
-  it('getAllOrders returns an array', async () => {
+  it('getPrintJobs returns an array', async () => {
     const service = new PrintZService();
 
-    const orders = await service.getAllOrders();
+    const printJobs = await service.getPrintJobs();
 
-    expect(Array.isArray(orders)).toBe(true);
+    expect(Array.isArray(printJobs)).toBe(true);
   });
 });
