@@ -1,7 +1,7 @@
 import { createProxyMiddleware, fixRequestBody } from 'http-proxy-middleware';
 import type { ServerResponse } from 'http';
 
-const target = process.env.CAR_SERVICE_URL || 'http://localhost:4000';
+const target = process.env.PRINTZ_SERVICE_URL || 'http://localhost:4000';
 
 export const PRINTZ_PATHS = ['/printz'];
 
