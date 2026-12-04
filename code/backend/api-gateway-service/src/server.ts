@@ -5,6 +5,7 @@ import cors from 'cors';
 import {printzProxy, PRINTZ_PATHS} from './routes/printz.js';
 import {authProxy, AUTH_PATHS} from './routes/auth.js';
 import {errorHandler} from './middleware/errorHandling.js';
+import {createDhlProxy, DHL_PATHS} from './routes/dhl.js';
 
 const PORT = process.env.PORT || 3000;
 const NODE_ENV = process.env.NODE_ENV || 'development';
@@ -22,12 +23,14 @@ app.get('/health', (_req, res) => {
         upstreams: {
             carService: process.env.CAR_SERVICE_URL || 'http://localhost:4000',
             authService: process.env.AUTH_SERVICE_URL || 'http://localhost:4001',
+            dhlService: process.env.DHL_SERVICE_URL || 'http://localhost:4003',
         },
     });
 });
 
 app.use(authProxy);
 app.use(printzProxy);
+app.use(createDhlProxy());
 
 app.use((_req, res) => {
     res.status(404).json({error: 'Not found'});
@@ -41,5 +44,6 @@ app.listen(PORT, () => {
     console.log(`API gateway running at http://localhost:${PORT}`);
     console.log(`Environment: ${NODE_ENV}`);
     AUTH_PATHS.forEach((path) => console.log(`→ ${path.padEnd(14)} → ${authUrl} (public)`));
+    DHL_PATHS.forEach((path) => console.log(`→ ${path.padEnd(14)} → DHL (DHL session required)`));
     PRINTZ_PATHS.forEach((path) => console.log(`→ ${path.padEnd(14)} → ${carServiceUrl} (public)`));
 });
