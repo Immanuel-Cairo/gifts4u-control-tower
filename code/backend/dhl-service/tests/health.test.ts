@@ -1,11 +1,13 @@
 import type { Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { app } from '../src/app.js';
+import { createApp } from '../src/app.js';
+import { createPrismaClient } from '../src/lib/prisma.js';
 import { readPort } from '../src/config.js';
 
 let server: Server;
 let baseUrl: string;
+const app = createApp(createPrismaClient('file:./data/unused-health-test.sqlite'), undefined);
 
 beforeAll(async () => {
   await new Promise<void>((resolve) => {
@@ -27,10 +29,16 @@ it('exposes the DHL liveness healthcheck over HTTP', async () => {
   expect(await response.json()).toEqual({ status: 'ok', service: 'dhl-service' });
 });
 
-it('does not claim an unimplemented shipment API exists', async () => {
-  const response = await fetch(`${baseUrl}/dhl/shipments`);
+it('returns 404 for unknown routes', async () => {
+  const response = await fetch(`${baseUrl}/unknown`);
   expect(response.status).toBe(404);
   expect(await response.json()).toEqual({ error: 'Not found' });
+});
+
+it('fails closed when the JWT secret is not configured', async () => {
+  const response = await fetch(`${baseUrl}/dhl/shipments?orderId=1001`);
+  expect(response.status).toBe(503);
+  expect((await response.json()).error.code).toBe('UNAVAILABLE');
 });
 
 describe('port configuration', () => {

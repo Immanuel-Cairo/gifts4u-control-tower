@@ -37,3 +37,35 @@ jobs:
       - run: npm run build
 
       - run: npm test
+
+  gateway:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: code/backend/api-gateway-service
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: npm run build
+      - run: npm test
+
+  frontend:
+    runs-on: ubuntu-latest
+    env:
+      GATEWAY_SERVICE_API_URL: http://localhost:3000
+    defaults:
+      run:
+        working-directory: code/frontend/svelte
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: npm run check
+      - run: npm run lint:dhl
+      - run: npm test
+      - run: npm run build
