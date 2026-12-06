@@ -19,7 +19,7 @@ let server: Server;
 let tower: Server;
 let baseUrl: string;
 let towerUrl: string;
-let receiverMode: 'offline' | 'wrong-ack' | 'ack' = 'offline';
+let receiverMode: 'offline' | 'wrong-ack' | 'ack' | 'timeout' = 'offline';
 const received: { id: string; raw: string; authorization: string | undefined }[] = [];
 
 beforeAll(async () => {
@@ -40,6 +40,7 @@ beforeAll(async () => {
       const event = JSON.parse(raw) as { eventId: string };
       received.push({ id: event.eventId, raw, authorization: req.headers.authorization });
       res.setHeader('content-type', 'application/json');
+      if (receiverMode === 'timeout') { setTimeout(() => { res.writeHead(503).end('{}'); }, 3500); return; }
       if (receiverMode === 'offline') { res.writeHead(503).end('{}'); return; }
       res.end(JSON.stringify({ id: receiverMode === 'ack' ? event.eventId : 'wrong-id', duplicate: received.filter(x => x.id === event.eventId).length > 1 }));
     });
@@ -135,3 +136,15 @@ it('reports unknown exceptions and invalid date filters', async () => {
   expect((await request(`/${randomUUID()}/retry`, {})).status).toBe(404);
   expect((await request('?date=invalid')).status).toBe(400);
 });
+
+it('returns a durable pending result before the gateway timeout when Control Tower does not respond', async () => {
+  await prisma.capacityPlan.create({ data: { date: '2026-12-30', planned: 120, available: 100, updatedById: '8' } });
+  receiverMode = 'timeout';
+  try {
+    const body = input('2026-12-30');
+    const response = await fetch(baseUrl, { method: 'POST', headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: AbortSignal.timeout(5000) });
+    expect(response.status).toBe(201);
+    expect((await response.json()).data).toMatchObject({ exceptionId: body.eventId, shortage: 20, syncStatus: 'PENDING' });
+    expect((await prisma.capacityException.findUniqueOrThrow({ where: { id: body.eventId } })).deliveredAt).toBeNull();
+  } finally { receiverMode = 'ack'; }
+}, 10000);

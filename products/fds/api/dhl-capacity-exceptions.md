@@ -18,7 +18,7 @@ Er geldt één melding per datum/planningsversie. Herhaling met hetzelfde ID of 
 
 Het bewaarde bericht volgt het voorgestelde partner-eventcontract: `source: dhl`, `type: exception.raised`, `aggregateType: exception`, stabiele `eventId`/`aggregateId`, en `occurredAt`. `data` bevat `exceptionId`, `cause`, `owner`, `nextAction`, `urgency: high`, `affectedOrderIds: []` en `state: open`. De oorzaak benoemt datum, geplande aantallen, beschikbare plekken en tekort. De dagplanning kent geen individuele orders; er worden geen order-ID's verzonnen.
 
-Stel `CONTROL_TOWER_PARTNER_EVENTS_URL` en `CONTROL_TOWER_TOKEN` in om het bericht via HTTP met een Bearer-token te versturen. De service probeert na vastleggen, bij starten en iedere 30 seconden maximaal 25 openstaande meldingen. Een verzoek heeft een timeout van 5 seconden. Hetzelfde bericht en ID worden bij iedere poging hergebruikt; de ontvanger moet op event-ID dedupliceren.
+Stel `CONTROL_TOWER_PARTNER_EVENTS_URL` en `CONTROL_TOWER_TOKEN` in om het bericht via HTTP met een Bearer-token te versturen. De service probeert na vastleggen, bij starten en iedere 30 seconden maximaal 25 openstaande meldingen. Een verzoek heeft een timeout van 3 seconden, zodat de lokale respons binnen de gatewaytimeout van 5 seconden kan terugkomen. Hetzelfde bericht en ID worden bij iedere poging hergebruikt; de ontvanger moet op event-ID dedupliceren.
 
 Alleen een succesvolle HTTP-respons met `{ id: <eventId>, duplicate: <boolean> }` bevestigt ontvangst. Zonder configuratie, bij netwerkfouten of bij een afwijkende bevestiging blijft de melding duurzaam `PENDING`; de frontend zegt “wacht op bevestiging”. Een geldige bevestiging maakt haar `CONFIRMED`. Dit betekent ontvangen, niet opgelost.
 

@@ -86,7 +86,8 @@ export class CapacityExceptionService {
     try {
       const response = await fetch(this.target.url, {
         method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${this.target.token}` },
-        body: exception.payload, signal: AbortSignal.timeout(5000),
+        // Leave time for the local response before the gateway's five-second timeout.
+        body: exception.payload, signal: AbortSignal.timeout(3000),
       });
       if (!response.ok) throw new Error('Control Tower did not accept the event');
       const ack = await response.json() as { id?: string; duplicate?: boolean };
