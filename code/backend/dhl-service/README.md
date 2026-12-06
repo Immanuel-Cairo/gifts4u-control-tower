@@ -43,6 +43,8 @@ Er is nog geen schrijf-API, automatische seed, echte externe DHL-integratie of e
 
 ## Database
 
+Dagplanning is beschikbaar via `/dhl/capacity?date=YYYY-MM-DD` (GET/PUT) en het scherm `/dhl/capaciteit`. Zie [R23-US-01](../../../products/fds/api/dhl-capacity.md) voor de aanvullende invoeroperatie, versiecontrole en acceptatiecriteria. Voer na bijwerken `npm run prisma:deploy` uit. Dagtotalen zijn expliciete planning; er wordt geen afhaaldatum afgeleid uit de ETA.
+
 `Shipment` bevat een eigen UUID, orderreferentie, ontvanger en afleveradres, vervoersfase, optionele geschatte leverdatum en aanmaak-/wijzigingstijdstippen. Een zending begint in `PENDING_PICKUP`; `IN_TRANSIT` en `DELIVERED` zijn gereserveerd voor de latere transportflow. Een schatting verandert de fase niet. Er worden geen klantfoto's of ontwerpen opgeslagen. De orderreferentie is een externe verwijzing, geen foreign key naar de database van een andere service.
 
 Er is geen automatische seed of reset. De eerste migratie maakt de lege tabel en een index op de orderreferentie. De leesprojectie vertaalt `id`, `orderReference`, `phase` en `estimatedDeliveryAt` naar `shipmentId`, `orderId`, `status` en `eta`. `PENDING_PICKUP` wordt `Planned`: dit is geen bewijs van Printz-verzendklaarheid. Het bestaande samengestelde adres blijft intact; ontbrekende trajectgegevens worden niet verzonnen.

@@ -2,6 +2,7 @@ import express from 'express';
 import jwt from 'jsonwebtoken';
 import type { PrismaClient } from './generated/prisma/client.js';
 import { createShipmentRouter } from './routes/shipments.js';
+import { createCapacityRouter } from './routes/capacity.js';
 
 // Creating the app never opens a port or connects to a database.
 export function createApp(prisma: PrismaClient, jwtSecret: string | undefined) {
@@ -35,11 +36,12 @@ export function createApp(prisma: PrismaClient, jwtSecret: string | undefined) {
         res.status(403).json({ error: { code: 'FORBIDDEN', message: 'DHL access is required' } });
         return;
       }
+      res.locals.actorId = String(identity.sub);
       next();
     } catch {
       res.status(401).json({ error: { code: 'UNAUTHORIZED', message: 'Invalid or expired session' } });
     }
-  }, createShipmentRouter(prisma));
+  }, createShipmentRouter(prisma), createCapacityRouter(prisma));
 
   app.use((_req, res) => {
     res.status(404).json({ error: 'Not found' });

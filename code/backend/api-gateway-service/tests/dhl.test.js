@@ -13,6 +13,10 @@ async function listen(app) {
 let url;
 before(async () => {
   const upstream = express();
+  upstream.use(express.json());
+  upstream.put('/dhl/capacity', (req, res) => {
+    res.json({ date: req.query.date, ...req.body });
+  });
   upstream.get('/dhl/shipments', (req, res) => {
     res.status(403).json({ path: req.path, orderId: req.query.orderId, authorization: req.headers.authorization });
   });
@@ -36,6 +40,14 @@ test('preserves the DHL path, exact query, bearer token and upstream status', as
 });
 test('does not proxy a similarly prefixed route', async () => {
   assert.equal((await fetch(`${url}/dhl-other/shipments`)).status, 404);
+});
+test('forwards a parsed capacity request body through the gateway', async () => {
+  const response = await fetch(`${url}/dhl/capacity?date=2026-12-24`, {
+    method: 'PUT', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ planned: 120, available: 100, version: 0 }),
+  });
+  assert.equal(response.status, 200);
+  assert.deepEqual(await response.json(), { date: '2026-12-24', planned: 120, available: 100, version: 0 });
 });
 test('returns a useful 502 when the DHL service is unavailable', async () => {
   const app = express();

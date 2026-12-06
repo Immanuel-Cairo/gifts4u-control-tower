@@ -1,6 +1,8 @@
 // Deterministic upstream for browser tests only; never used by the application.
 import { createServer } from 'node:http';
 
+const plans = new Map();
+
 createServer((req, res) => {
 	res.setHeader('content-type', 'application/json');
 	if (req.headers.authorization !== 'Bearer test-dhl-session') {
@@ -8,6 +10,36 @@ createServer((req, res) => {
 		return;
 	}
 	const url = new URL(req.url, 'http://127.0.0.1');
+	if (url.pathname === '/dhl/capacity') {
+		const date = url.searchParams.get('date');
+		if (req.method === 'PUT') {
+			let raw = '';
+			req.on('data', (chunk) => {
+				raw += chunk;
+			});
+			req.on('end', () => {
+				const body = JSON.parse(raw);
+				const current = plans.get(date);
+				if (body.version !== (current?.version ?? 0)) {
+					res.writeHead(409).end('{}');
+					return;
+				}
+				const plan = {
+					date,
+					...body,
+					shortage: Math.max(0, body.planned - body.available),
+					version: body.version + 1,
+					updatedAt: new Date().toISOString()
+				};
+				plans.set(date, plan);
+				res.writeHead(current ? 200 : 201).end(JSON.stringify(plan));
+			});
+			return;
+		}
+		const plan = plans.get(date);
+		res.writeHead(plan ? 200 : 404).end(JSON.stringify(plan ?? {}));
+		return;
+	}
 	if (url.pathname !== '/dhl/shipments') {
 		res.writeHead(404).end('{}');
 		return;

@@ -31,3 +31,15 @@ model Shipment {
   @@index([orderReference])
   @@map("shipments")
 }
+
+// Explicit daily planning figures; ETA is not a pickup planning date.
+model CapacityPlan {
+  date        String   @id
+  planned     Int
+  available   Int
+  version     Int      @default(1)
+  updatedById String   @map("updated_by_id")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  @@map("capacity_plans")
+}
