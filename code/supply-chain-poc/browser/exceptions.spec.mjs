@@ -15,13 +15,14 @@ function message(source='printz',orders=['1001'],cause='Printmachine storing'){
 }
 async function login(context,url){await context.addCookies([{name:'token',value:jwt.sign({sub:'42',role:'ADMIN'},secret,{expiresIn:'1h'}),url,httpOnly:true}]);}
 async function send(request,url,event){return request.post(url+'/control-tower/partner-events',{headers:{authorization:`Bearer ${event.source==='dhl'?dhl:printz}`},data:event});}
-function seed(ct){ct.db.prepare('INSERT INTO order_views VALUES (?,?)').run('1001',JSON.stringify({orderId:'1001',status:'Printing',source:'printz',occurredAt:'2026-12-05T13:00:00Z',data:{promisedDeliveryDate:'2026-12-24'},eta:null,exceptions:[]}));}
+function seed(ct){ct.db.prepare('INSERT INTO order_views VALUES (?,?)').run('1001',JSON.stringify({orderId:'1001',status:'Printing',source:'printz',occurredAt:'2026-12-05T13:00:00Z',receivedAt:'2026-12-05T13:01:00Z',data:{customerType:'B2C',lines:[{sku:'MOK-01',quantity:1}],promisedDeliveryDate:'2026-12-24'},eta:null,exceptions:[]}));}
 
 test('a real received exception appears separately while order 1001 stays Printing',async({page,context,request,tower})=>{
   seed(tower.ct);const event=message();expect((await send(request,tower.url,event)).status()).toBe(201);
   await login(context,tower.url);await page.goto(tower.url);
   const order=page.getByRole('article',{name:'Order 1001'});
   await expect(order).toContainText('Printing');await expect(order).toContainText('Open uitzondering: Printmachine storing');await expect(order).toContainText('Nog onbekend');
+  await expect(order).toContainText('B2C');await expect(order).toContainText('1 × MOK-01');
   await expect(page.getByRole('article',{name:'Uitzondering van Printz'})).toContainText('Extra capaciteit regelen');
   expect((await send(request,tower.url,event)).status()).toBe(200);
   await page.getByText('Bron en tijdstippen',{exact:true}).click();await page.getByRole('button',{name:'Vernieuwen'}).click();

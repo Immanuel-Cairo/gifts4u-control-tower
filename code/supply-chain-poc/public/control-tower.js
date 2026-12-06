@@ -22,6 +22,8 @@ function render(orders,items){
   for(const order of orders){
     const card=element('article');card.setAttribute('aria-label',`Order ${order.orderId}`);card.append(element('h3',`Order ${order.orderId}`),element('span',order.status,'badge'));
     const dl=element('dl','','metadata');field(dl,'Laatst bevestigde bron',sourceName(order.source));field(dl,'Gebeurtenis',displayTime(order.occurredAt));
+    field(dl,'Klanttype',order.data.customerType??'Nog onbekend');field(dl,'Ontvangen',order.receivedAt?displayTime(order.receivedAt):'Nog onbekend');
+    field(dl,'Orderregels',order.data.lines?.map(line=>`${line.quantity} × ${line.sku}`).join(', ')||'Nog onbekend',true);
     field(dl,'Oorspronkelijke leverbelofte',order.data.promisedDeliveryDate);field(dl,'ETA (schatting)',order.eta??'Nog onbekend');card.append(dl);
     const linked=items.filter(item=>item.affectedOrderIds.includes(order.orderId));
     for(const item of linked)card.append(element('p',`Open uitzondering: ${item.cause}`,'order-warning'));
