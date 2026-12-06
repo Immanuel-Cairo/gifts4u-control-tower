@@ -55,6 +55,6 @@ Bronnen: FR-CT-01/02/03/04/06/07/08/09/10/11, NFR-01/02/03/04/07/08; stories #14
 
 ## Implementatiegrens
 
-De [PoC](../../../code/supply-chain-poc/README.md) bewijst alleen ontvangst van Order Received, persistente projectie, idempotentie en een leesbaar orderoverzicht. Besluiten, exceptions, partnerstatusovergangen, echte authenticatie van de beheerder, KPI's en klantcommunicatie zijn ontwerp en vervolgwerk. De lokale demo is geen productievoorziening.
+De [bestaande implementatie](../../../code/supply-chain-poc/README.md) bewijst ontvangst van Order Received en, sinds R32-US-01 / #149, DHL/Printz exception.raised met aparte duurzame projectie en idempotentie. Het exceptionoverzicht vereist een bestaande ADMIN-sessie. Een ontvangen uitzondering verandert geen bevestigde orderstatus. Besluiten, partnerstatusovergangen, KPI's, klantcommunicatie en het oplossen van uitzonderingen blijven vervolgwerk; de oorspronkelijke orderdemo-API is nog geen productievoorziening. Zie [contract en acceptatiedekking](../api/control-tower-exceptions.md).
 
 Te reviewen: mandaat beheerder versus beslisser, dataminimalisatie, afhandeling late events, exceptionversies en verantwoordelijkheden. De >20%-KPI uit FR-CT-05 is nog door de opdrachtgever te valideren en wordt niet als vastgestelde regel uitgebreid.

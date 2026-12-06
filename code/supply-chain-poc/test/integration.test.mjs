@@ -118,6 +118,8 @@ test('restart preserves pending outbox, order and received projection with uncha
 });
 test('both demo pages are served and API unknown routes are explicit',async t=>{
   const f=await fixture(t);const web=await (await fetch(f.shopUrl)).text(),ct=await (await fetch(f.ctUrl)).text();
-  assert.match(web,/vaste teststub/);assert.match(web,/Idempotency-Key/);assert.match(ct,/Nog onbekend/);assert.match(ct,/textContent/);
+  assert.match(web,/vaste teststub/);assert.match(web,/Idempotency-Key/);assert.match(ct,/Open uitzonderingen/);
+  const script=await fetch(f.ctUrl+'/control-tower.js'),style=await fetch(f.ctUrl+'/control-tower.css');
+  assert.match(script.headers.get('content-type'),/javascript/);assert.match(await script.text(),/textContent/);assert.match(style.headers.get('content-type'),/text\/css/);
   assert.equal((await fetch(f.ctUrl+'/not-found')).status,404);assert.equal((await fetch(f.shopUrl+'/webshop/orders/'+randomUUID())).status,404);
 });

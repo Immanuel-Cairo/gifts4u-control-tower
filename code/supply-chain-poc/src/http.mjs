@@ -25,6 +25,6 @@ export function server(handler){
   return s;
 }
 export const notFound=()=>{throw new HttpError(404,'NOT_FOUND','Niet gevonden.');};
-export function html(res,content){res.writeHead(200,{'content-type':'text/html; charset=utf-8','cache-control':'no-store','x-content-type-options':'nosniff','content-security-policy':"default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; base-uri 'none'; frame-ancestors 'none'"});res.end(content);}
+export function html(res,content){res.writeHead(200,{'content-type':'text/html; charset=utf-8','cache-control':'no-store','x-content-type-options':'nosniff','content-security-policy':"default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; connect-src 'self'; base-uri 'none'; frame-ancestors 'none'"});res.end(content);}
 export function listen(s,port=0){return new Promise((resolve,reject)=>{s.once('error',reject);s.listen(port,'127.0.0.1',()=>{s.off('error',reject);resolve(`http://127.0.0.1:${s.address().port}`);});});}
 export function close(s){return new Promise((resolve,reject)=>{s.close(e=>e?reject(e):resolve());s.closeAllConnections();});}

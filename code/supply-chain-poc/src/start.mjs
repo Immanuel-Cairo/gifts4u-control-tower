@@ -9,7 +9,8 @@ const data=fileURLToPath(new URL('../.data/',import.meta.url));mkdirSync(data,{r
 const keyFile=join(data,'service-key');
 if(!existsSync(keyFile))writeFileSync(keyFile,randomBytes(32).toString('hex'),{mode:0o600,flag:'wx'});
 const serviceKey=readFileSync(keyFile,'utf8').trim();
-const ct=createControlTower({database:join(data,'control-tower.sqlite'),serviceKey});
+const ct=createControlTower({database:join(data,'control-tower.sqlite'),serviceKey,
+  partnerKeys:{dhl:process.env.DHL_SERVICE_TOKEN,printz:process.env.PRINTZ_SERVICE_TOKEN},jwtSecret:process.env.JWT_SECRET});
 const ctUrl=await listen(ct.server,4011);
 const shop=createWebshop({database:join(data,'webshop.sqlite'),controlTowerUrl:ctUrl,serviceKey});
 try{await listen(shop.server,4010);}catch(e){await close(ct.server);ct.db.close();shop.db.close();throw e;}
