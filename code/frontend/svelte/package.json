@@ -5,6 +5,7 @@
 	"type": "module",
 	"scripts": {
 		"test": "node --test tests/*.test.ts",
+		"test:browser": "playwright test",
 		"lint:dhl": "prettier --check src/lib/dhl.ts src/routes/dhl tests/dhl.test.ts && eslint src/lib/dhl.ts src/routes/dhl tests/dhl.test.ts",
 		"dev": "vite dev",
 		"build": "vite build",
@@ -17,6 +18,7 @@
 	},
 	"devDependencies": {
 		"@eslint/js": "^10.0.1",
+		"@playwright/test": "^1.65.2",
 		"@sveltejs/adapter-auto": "^8.0.0",
 		"@sveltejs/kit": "^3.0.0",
 		"@sveltejs/vite-plugin-svelte": "^7.2.0",

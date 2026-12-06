@@ -1,0 +1,395 @@
+/* DHL branding is isolated to the DHL route layout. */
+.dhl-workspace {
+	--dhl-yellow: #ffcc00;
+	--dhl-red: #d40511;
+	--dhl-ink: #191919;
+	--dhl-muted: #595959;
+	--dhl-line: #d9d9d9;
+	background: #f5f5f5;
+	color: var(--dhl-ink);
+	min-height: 100vh;
+	font:
+		16px Arial,
+		Helvetica,
+		sans-serif;
+}
+.dhl-workspace *,
+.dhl-workspace *::before,
+.dhl-workspace *::after {
+	box-sizing: border-box;
+}
+.dhl-workspace a {
+	color: inherit;
+}
+.dhl-workspace :focus-visible {
+	outline: 3px solid #005bbb;
+	outline-offset: 4px;
+}
+.dhl-workspace .dhl-container {
+	max-width: 1240px;
+	margin: auto;
+	padding: 0 32px;
+}
+.dhl-workspace .dhl-masthead {
+	background: var(--dhl-yellow);
+}
+.dhl-workspace .masthead-inner {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	gap: 20px;
+	min-height: 96px;
+}
+.dhl-workspace .dhl-brand {
+	color: var(--dhl-red);
+	font-size: 42px;
+	font-weight: 900;
+	font-style: italic;
+	text-decoration: none;
+	letter-spacing: -3px;
+	white-space: nowrap;
+}
+.dhl-workspace .dhl-brand span {
+	font-size: 20px;
+	letter-spacing: -7px;
+	vertical-align: middle;
+}
+.dhl-workspace .workspace-name {
+	text-align: right;
+	font-size: 13px;
+}
+.dhl-workspace .workspace-name strong,
+.dhl-workspace .workspace-name span {
+	display: block;
+	margin: 4px 0;
+}
+.dhl-workspace .dhl-navigation {
+	background: white;
+	border-bottom: 1px solid var(--dhl-line);
+}
+.dhl-workspace .dhl-navigation .dhl-container {
+	display: flex;
+	gap: 32px;
+}
+.dhl-workspace .dhl-navigation a {
+	padding: 19px 0;
+	font-size: 14px;
+	font-weight: 700;
+	text-decoration: none;
+}
+.dhl-workspace .dhl-navigation a:hover {
+	color: var(--dhl-red);
+}
+.dhl-workspace .supply-chain {
+	padding: 28px 0;
+	border-bottom: 1px solid var(--dhl-line);
+}
+.dhl-workspace .chain-title {
+	display: flex;
+	gap: 20px;
+	align-items: baseline;
+	justify-content: space-between;
+}
+.dhl-workspace .chain-title h2 {
+	font-size: 18px;
+	margin: 0;
+}
+.dhl-workspace .chain-title > span,
+.dhl-workspace .order-context {
+	font-size: 13px;
+	color: var(--dhl-muted);
+}
+.dhl-workspace .order-context {
+	margin: 8px 0 22px;
+}
+.dhl-workspace .chain-stages {
+	display: flex;
+	list-style: none;
+	padding: 0;
+	margin: 0;
+	gap: 0;
+}
+.dhl-workspace .chain-stages li {
+	display: flex;
+	flex: 1;
+	align-items: center;
+	min-width: 0;
+}
+.dhl-workspace .chain-stages li:last-child {
+	flex: 0.6;
+}
+.dhl-workspace .chain-node {
+	min-width: 0;
+	flex: 1;
+}
+.dhl-workspace .chain-node strong,
+.dhl-workspace .chain-node small {
+	display: block;
+}
+.dhl-workspace .chain-node strong {
+	margin: 8px 0 5px;
+	font-size: 15px;
+}
+.dhl-workspace .chain-node small {
+	color: var(--dhl-muted);
+	font-size: 11px;
+}
+.dhl-workspace .node-number {
+	display: inline-flex;
+	width: 30px;
+	height: 30px;
+	align-items: center;
+	justify-content: center;
+	background: white;
+	border: 1px solid #aaa;
+	border-radius: 50%;
+	font-size: 11px;
+	font-weight: 700;
+}
+.dhl-workspace .chain-link {
+	width: 44%;
+	padding: 0 12px;
+	color: var(--dhl-red);
+}
+.dhl-workspace .chain-link span {
+	display: block;
+	font-size: 10px;
+	font-weight: 700;
+}
+.dhl-workspace .chain-link b {
+	display: block;
+	font-size: 28px;
+	line-height: 1;
+	border-bottom: 2px solid var(--dhl-red);
+	text-align: right;
+}
+.dhl-workspace .chain-monitor {
+	display: flex;
+	gap: 12px;
+	flex-wrap: wrap;
+	border-left: 3px solid var(--dhl-yellow);
+	padding: 10px 12px;
+	background: white;
+	margin: 24px 0 0;
+	font-size: 12px;
+}
+.dhl-workspace .dhl-page {
+	padding: 36px 0;
+}
+.dhl-workspace .eyebrow {
+	color: var(--dhl-red);
+	font-size: 12px;
+	font-weight: 700;
+	letter-spacing: 0.1em;
+	margin: 0 0 12px;
+}
+.dhl-workspace h1 {
+	font-size: clamp(28px, 4vw, 40px);
+	line-height: 1.15;
+	margin: 0 0 14px;
+	font-weight: 800;
+}
+.dhl-workspace h2 {
+	font-size: 20px;
+	font-weight: 700;
+	margin: 0 0 20px;
+}
+.dhl-workspace h3 {
+	font-size: 16px;
+	font-weight: 700;
+	margin: 0;
+	overflow-wrap: anywhere;
+}
+.dhl-workspace .page-intro {
+	color: var(--dhl-muted);
+	line-height: 1.6;
+	margin-bottom: 28px;
+}
+.dhl-workspace .panel {
+	background: white;
+	border: 1px solid var(--dhl-line);
+	border-radius: 4px;
+	padding: 24px;
+	margin-bottom: 24px;
+	box-shadow: 0 2px 6px #00000005;
+}
+.dhl-workspace label {
+	display: block;
+	font-size: 14px;
+	font-weight: 700;
+	margin-bottom: 8px;
+}
+.dhl-workspace input {
+	min-width: 0;
+	border: 1px solid #888;
+	border-radius: 3px;
+	padding: 13px;
+	font: inherit;
+	background: white;
+	color: var(--dhl-ink);
+}
+.dhl-workspace button,
+.dhl-workspace .button {
+	border: 0;
+	border-radius: 3px;
+	background: var(--dhl-red);
+	color: white;
+	padding: 14px 22px;
+	font: inherit;
+	font-weight: 700;
+	cursor: pointer;
+	text-decoration: none;
+}
+.dhl-workspace button:hover {
+	background: #ad0010;
+}
+.dhl-workspace button:disabled {
+	opacity: 0.6;
+	cursor: not-allowed;
+}
+.dhl-workspace .search-row {
+	display: flex;
+	gap: 12px;
+}
+.dhl-workspace .search-row input {
+	flex: 1;
+}
+.dhl-workspace .shipment-heading {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 20px;
+}
+.dhl-workspace .badge {
+	padding: 8px 12px;
+	background: #fff3bf;
+	color: #594800;
+	border-radius: 3px;
+	font-size: 13px;
+	white-space: nowrap;
+}
+.dhl-workspace .badge.delivered {
+	background: #e8f4e9;
+	color: #205829;
+}
+.dhl-workspace dl {
+	display: grid;
+	grid-template-columns: 1fr 1.5fr 1.5fr;
+	gap: 24px;
+	margin: 28px 0 0;
+}
+.dhl-workspace dt {
+	font-size: 13px;
+	color: var(--dhl-muted);
+	margin-bottom: 8px;
+}
+.dhl-workspace dd {
+	margin: 0;
+	line-height: 1.6;
+	overflow-wrap: anywhere;
+}
+.dhl-workspace dd small {
+	display: block;
+	color: var(--dhl-muted);
+	font-size: 12px;
+	margin-top: 6px;
+}
+.dhl-workspace .notice {
+	color: #9c0010;
+	background: #fff0f1;
+	border-left: 4px solid var(--dhl-red);
+	padding: 20px;
+}
+.dhl-workspace .empty,
+.dhl-workspace .footnote {
+	color: var(--dhl-muted);
+	line-height: 1.6;
+}
+.dhl-workspace .footnote,
+.dhl-workspace .dhl-footer {
+	font-size: 12px;
+}
+.dhl-workspace .dhl-footer {
+	padding: 24px 0;
+	border-top: 1px solid var(--dhl-line);
+	color: var(--dhl-muted);
+}
+.dhl-workspace .skip-link {
+	position: absolute;
+	left: 16px;
+	top: -100px;
+	background: white;
+	padding: 12px;
+	z-index: 1;
+}
+.dhl-workspace .skip-link:focus {
+	top: 8px;
+}
+@media (max-width: 640px) {
+	.dhl-workspace .dhl-container {
+		padding: 0 20px;
+	}
+	.dhl-workspace .masthead-inner {
+		min-height: 80px;
+	}
+	.dhl-workspace .dhl-brand {
+		font-size: 32px;
+	}
+	.dhl-workspace .workspace-name {
+		font-size: 11px;
+	}
+	.dhl-workspace .chain-title {
+		display: block;
+	}
+	.dhl-workspace .chain-title > span {
+		display: block;
+		margin-top: 6px;
+	}
+	.dhl-workspace .chain-stages {
+		display: grid;
+		grid-template-columns: 1fr;
+	}
+	.dhl-workspace .chain-stages li {
+		display: block;
+	}
+	.dhl-workspace .chain-node {
+		display: grid;
+		grid-template-columns: 30px 1fr;
+		column-gap: 12px;
+		align-items: center;
+	}
+	.dhl-workspace .node-number {
+		grid-row: span 2;
+	}
+	.dhl-workspace .chain-node strong {
+		margin: 0;
+	}
+	.dhl-workspace .chain-link {
+		margin: 4px 0 4px 14px;
+		border-left: 2px solid var(--dhl-red);
+		height: 28px;
+		width: auto;
+		padding: 5px 16px;
+	}
+	.dhl-workspace .chain-link b {
+		display: none;
+	}
+	.dhl-workspace .chain-link::after {
+		content: '▼';
+		position: relative;
+		left: -22px;
+		top: -2px;
+		font-size: 10px;
+	}
+	.dhl-workspace .search-row,
+	.dhl-workspace .shipment-heading {
+		flex-direction: column;
+		align-items: stretch;
+	}
+	.dhl-workspace .badge {
+		align-self: flex-start;
+	}
+	.dhl-workspace dl {
+		grid-template-columns: 1fr;
+	}
+}

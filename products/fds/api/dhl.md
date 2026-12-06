@@ -10,7 +10,9 @@ Concept voor review · #190 / #180. De specificatie staat in draw.io in dezelfde
 
 ## Leesfunctionaliteit R21-US-01 / #127
 
-De service implementeert een eerste leesprojectie op het bestaande Shipment-model. Het diagram blijft het bredere doelcontract; schrijfoperaties, trajectcontext en bewijsregistratie zijn nog niet geïmplementeerd. Het scherm `/dhl` volgt voor kleuren, typografie en status/ETA-scheiding het [prototype](../../prototype/index.html).
+De service implementeert een eerste leesprojectie op het bestaande Shipment-model. Het diagram blijft het bredere doelcontract; schrijfoperaties, trajectcontext en bewijsregistratie zijn nog niet geïmplementeerd. Het scherm `/dhl` volgt het [prototype](../../prototype/index.html) voor informatiehiërarchie en status/ETA-scheiding. Op verzoek van de gebruiker gebruikt uitsluitend de DHL-werkruimte een geel-rode vormgeving naar de [DHL-website](https://www.dhl.com/nl-nl/home.html) en [track-en-trace](https://www.dhlecommerce.nl/nl/consument/track-en-trace).
+
+De gedeelde DHL-layout toont steeds de fysieke keten Hongkong → Magazijn → Printz → Klant, met DHL internationaal/nationaal op de drie verbindingen. Webshop staat als ordercontext naast de goederenstroom; Control Tower volgt de hele keten. Op mobiel blijven dezelfde verbindingen verticaal zichtbaar. Dit routeoverzicht claimt geen live ordervoortgang: alleen de opgeslagen zendingstatus hieronder is een bevestigd feit. De DHL-styling is begrensd door `.dhl-workspace` en wijzigt geen andere pagina's.
 
 - `GET /dhl/shipments/{shipmentId}` geeft rechtstreeks de onderstaande zending terug, zoals de detailroute in het ontwerp. Het ID is een UUID.
 - Aanvullende zoekroute `GET /dhl/shipments?orderId=1001`: exact filter op de oorspronkelijke orderreferentie, één tot 200 tekens. Resultaat `{ data: Shipment[], meta: { count: number } }`; meerdere zendingen per order blijven zichtbaar. Een onbekende order heeft een lege lijst.
