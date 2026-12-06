@@ -1,11 +1,53 @@
 import express, { Router, type ErrorRequestHandler } from 'express';
 import type { PrismaClient } from '../generated/prisma/client.js';
 import { CapacityConflict, CapacityService, isPlanningDate } from '../services/CapacityService.js';
+import { CapacityExceptionService, ExceptionConflict, PlanningNotFound, type ControlTowerTarget } from '../services/CapacityExceptionService.js';
 
-export function createCapacityRouter(prisma: PrismaClient) {
+export function createCapacityRouter(prisma: PrismaClient, target?: ControlTowerTarget) {
   const router = Router();
   const service = new CapacityService(prisma);
+  const exceptions = new CapacityExceptionService(prisma, target);
   router.use('/capacity', express.json({ limit: '64kb' }));
+
+  router.get('/capacity/exceptions', async (req, res) => {
+    if (!isPlanningDate(req.query.date)) {
+      res.status(400).json({ error: { code: 'INVALID_DATE', message: 'Provide one valid date' } });
+      return;
+    }
+    try { res.json({ data: await exceptions.list(req.query.date) }); }
+    catch { res.status(503).json({ error: { code: 'UNAVAILABLE', message: 'Exceptions could not be loaded' } }); }
+  });
+
+  router.post('/capacity/exceptions', async (req, res) => {
+    const body = req.body as Record<string, unknown> | null;
+    const id = body?.eventId;
+    const date = body?.date;
+    const version = body?.version;
+    const owner = body?.owner;
+    const nextAction = body?.nextAction;
+    if (typeof id !== 'string' || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)
+      || !isPlanningDate(date) || typeof version !== 'number' || !Number.isSafeInteger(version) || version < 1
+      || typeof owner !== 'string' || !owner.trim() || owner.length > 200
+      || typeof nextAction !== 'string' || !nextAction.trim() || nextAction.length > 1000) {
+      res.status(422).json({ error: { code: 'INVALID_EXCEPTION', message: 'Provide eventId, date, current version, owner and nextAction' } });
+      return;
+    }
+    try {
+      const result = await exceptions.record({ eventId: id, date, version, owner: owner.trim(), nextAction: nextAction.trim() }, res.locals.actorId as string);
+      res.status(result.duplicate ? 200 : 201).json(result);
+    } catch (error) {
+      const status = error instanceof ExceptionConflict ? 409 : error instanceof PlanningNotFound ? 404 : 503;
+      res.status(status).json({ error: { code: status === 409 ? 'CONFLICT' : status === 404 ? 'NOT_PLANNED' : 'UNAVAILABLE', message: status === 409 ? 'Planning changed, no shortage, or conflicting exception' : 'Exception could not be registered' } });
+    }
+  });
+
+  router.post('/capacity/exceptions/:id/retry', async (req, res) => {
+    try {
+      const result = await exceptions.retry(String(req.params.id));
+      if (!result) { res.status(404).json({ error: { code: 'NOT_FOUND', message: 'Exception not found' } }); return; }
+      res.json({ data: result });
+    } catch { res.status(503).json({ error: { code: 'UNAVAILABLE', message: 'Retry failed' } }); }
+  });
 
   router.get('/capacity', async (req, res) => {
     if (!isPlanningDate(req.query.date)) {

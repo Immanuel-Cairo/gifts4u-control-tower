@@ -2,6 +2,7 @@
 import { createServer } from 'node:http';
 
 const plans = new Map();
+const exceptions = new Map();
 
 createServer((req, res) => {
 	res.setHeader('content-type', 'application/json');
@@ -10,6 +11,57 @@ createServer((req, res) => {
 		return;
 	}
 	const url = new URL(req.url, 'http://127.0.0.1');
+	if (url.pathname.startsWith('/dhl/capacity/exceptions')) {
+		if (req.method === 'GET') {
+			res.end(
+				JSON.stringify({
+					data: [...exceptions.values()].filter(
+						(item) => item.date === url.searchParams.get('date')
+					)
+				})
+			);
+			return;
+		}
+		if (url.pathname.endsWith('/retry')) {
+			const item = exceptions.get(url.pathname.split('/')[4]);
+			if (!item) {
+				res.writeHead(404).end('{}');
+				return;
+			}
+			item.syncStatus = 'CONFIRMED';
+			res.end(JSON.stringify({ data: item }));
+			return;
+		}
+		let raw = '';
+		req.on('data', (chunk) => {
+			raw += chunk;
+		});
+		req.on('end', () => {
+			const body = JSON.parse(raw);
+			const existing = exceptions.get(body.eventId);
+			if (existing) {
+				res.end(JSON.stringify({ data: existing, duplicate: true }));
+				return;
+			}
+			const plan = plans.get(body.date);
+			if (!plan || plan.version !== body.version || plan.shortage <= 0) {
+				res.writeHead(409).end('{}');
+				return;
+			}
+			const item = {
+				...plan,
+				exceptionId: body.eventId,
+				planVersion: plan.version,
+				owner: body.owner,
+				nextAction: body.nextAction,
+				createdAt: new Date().toISOString(),
+				syncStatus: 'PENDING'
+			};
+			exceptions.set(body.eventId, item);
+			res.writeHead(201).end(JSON.stringify({ data: item, duplicate: false }));
+		});
+		return;
+	}
 	if (url.pathname === '/dhl/capacity') {
 		const date = url.searchParams.get('date');
 		if (req.method === 'PUT') {

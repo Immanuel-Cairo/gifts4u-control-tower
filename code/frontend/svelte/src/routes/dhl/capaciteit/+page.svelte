@@ -56,6 +56,81 @@
 			Voor deze datum is nog geen planning vastgelegd. De capaciteit is nog onbekend.
 		</p>
 	{/if}
+	{#if data.exceptionMessage}<p class="notice" role="alert">{data.exceptionMessage}</p>{/if}
+	{#if data.canEdit && data.capacity && data.capacity.shortage > 0 && !data.exceptions.some((exception) => exception.planVersion === data.capacity?.version)}
+		<section class="panel" aria-labelledby="report-heading">
+			<h2 id="report-heading">Capaciteitstekort melden</h2>
+			<p>
+				Leg het tekort van {data.capacity.shortage} zendingen op {data.date} vast voor opvolging door
+				Control Tower.
+			</p>
+			<form method="POST" action={`?/report&date=${encodeURIComponent(data.date)}`}>
+				<input
+					type="hidden"
+					name="eventId"
+					value={form?.exceptionValues?.eventId ?? data.eventId}
+				/>
+				<input type="hidden" name="date" value={data.date} />
+				<input
+					type="hidden"
+					name="version"
+					value={form?.exceptionValues?.version ?? data.capacity.version}
+				/>
+				<div class="plan-inputs">
+					<label
+						>Eigenaar<input
+							name="owner"
+							required
+							maxlength="200"
+							value={form?.exceptionValues?.owner ?? ''}
+						/></label
+					>
+					<label
+						>Vervolgactie<input
+							name="nextAction"
+							required
+							maxlength="1000"
+							value={form?.exceptionValues?.nextAction ?? ''}
+						/></label
+					>
+				</div>
+				<button type="submit">Tekort melden</button>
+			</form>
+		</section>
+	{/if}
+	{#each data.exceptions as exception (exception.exceptionId)}
+		<section class="panel exception-panel" aria-label={`Tekortmelding voor ${exception.date}`}>
+			<h2>Tekortmelding voor {exception.date}</h2>
+			<p>
+				Vastgelegd bij planningsversie {exception.planVersion}: {exception.planned} gepland, {exception.available}
+				beschikbaar, tekort {exception.shortage}.
+			</p>
+			<dl>
+				<div>
+					<dt>Eigenaar</dt>
+					<dd>{exception.owner}</dd>
+				</div>
+				<div>
+					<dt>Vervolgactie</dt>
+					<dd>{exception.nextAction}</dd>
+				</div>
+			</dl>
+			<p
+				class:notice={exception.syncStatus === 'PENDING'}
+				class:success={exception.syncStatus === 'CONFIRMED'}
+			>
+				{exception.syncStatus === 'CONFIRMED'
+					? 'Bevestigd door Control Tower'
+					: 'Opgeslagen — wacht op bevestiging door Control Tower'}
+			</p>
+			{#if exception.syncStatus === 'PENDING'}
+				<form method="POST" action={`?/retry&date=${encodeURIComponent(data.date)}`}>
+					<input type="hidden" name="exceptionId" value={exception.exceptionId} />
+					<button type="submit">Opnieuw versturen</button>
+				</form>
+			{/if}
+		</section>
+	{/each}
 	{#if data.canEdit}
 		<section class="panel" aria-labelledby="edit-heading">
 			<h2 id="edit-heading">{data.capacity ? 'Planning aanpassen' : 'Planning vastleggen'}</h2>

@@ -3,9 +3,10 @@ import jwt from 'jsonwebtoken';
 import type { PrismaClient } from './generated/prisma/client.js';
 import { createShipmentRouter } from './routes/shipments.js';
 import { createCapacityRouter } from './routes/capacity.js';
+import type { ControlTowerTarget } from './services/CapacityExceptionService.js';
 
 // Creating the app never opens a port or connects to a database.
-export function createApp(prisma: PrismaClient, jwtSecret: string | undefined) {
+export function createApp(prisma: PrismaClient, jwtSecret: string | undefined, controlTower?: ControlTowerTarget) {
   const app = express();
   app.disable('x-powered-by');
 
@@ -41,7 +42,7 @@ export function createApp(prisma: PrismaClient, jwtSecret: string | undefined) {
     } catch {
       res.status(401).json({ error: { code: 'UNAUTHORIZED', message: 'Invalid or expired session' } });
     }
-  }, createShipmentRouter(prisma), createCapacityRouter(prisma));
+  }, createShipmentRouter(prisma), createCapacityRouter(prisma, controlTower));
 
   app.use((_req, res) => {
     res.status(404).json({ error: 'Not found' });

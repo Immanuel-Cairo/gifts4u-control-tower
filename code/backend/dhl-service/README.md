@@ -39,9 +39,11 @@ Beide routes vereisen een door de auth-service ondertekende, niet-verlopen HS256
 
 Het scherm gebruikt de bestaande `token`-sessiecookie en haalt de zendingen server-side via de gateway op. Stel bij de frontend `GATEWAY_SERVICE_API_URL` in en bij de gateway `DHL_SERVICE_URL` (standaard `http://localhost:4003`). Het toont bestemming, fase en ETA als schatting in Nederlandse tijd, inclusief lege resultaten en toegangs-/verbindingsfouten. Ontbrekende ETA blijft onbekend. API- en paginaresponses mogen niet worden gecachet.
 
-Er is nog geen schrijf-API, automatische seed, echte externe DHL-integratie of eventuitwisseling met de Control Tower. De leesfunctie gebruikt bestaande zendingen in de eigen database. Stories #129–#136 blijven afzonderlijk werk; ophaling en aflevering vereisen daar bewijs voordat statuswijzigingen worden aangeboden.
+Er is nog geen schrijf-API voor zendingen, automatische seed of echte externe DHL-integratie. De leesfunctie gebruikt bestaande zendingen in de eigen database. Ophaling en aflevering blijven afzonderlijk werk en vereisen bewijs voordat statuswijzigingen worden aangeboden.
 
 ## Database
+
+Capaciteitstekorten kunnen als uitzondering worden vastgelegd en opnieuw verstuurd via `/dhl/capacity/exceptions`. Zie [R23-US-02](../../../products/fds/api/dhl-capacity-exceptions.md) voor de duurzame momentopname, idempotentie en overdracht. Configureer `CONTROL_TOWER_PARTNER_EVENTS_URL` en `CONTROL_TOWER_TOKEN` voor verzending. De huidige Control Tower-PoC biedt die ontvanger nog niet; zonder geldige ontvangstbevestiging blijft de melding zichtbaar in afwachting. Dit is geen bevestiging van oplossing.
 
 Dagplanning is beschikbaar via `/dhl/capacity?date=YYYY-MM-DD` (GET/PUT) en het scherm `/dhl/capaciteit`. Zie [R23-US-01](../../../products/fds/api/dhl-capacity.md) voor de aanvullende invoeroperatie, versiecontrole en acceptatiecriteria. Voer na bijwerken `npm run prisma:deploy` uit. Dagtotalen zijn expliciete planning; er wordt geen afhaaldatum afgeleid uit de ETA.
 

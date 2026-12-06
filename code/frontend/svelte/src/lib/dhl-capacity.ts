@@ -7,6 +7,19 @@ export interface CapacityPlan {
 	updatedAt: string;
 }
 
+export interface CapacityException {
+	exceptionId: string;
+	date: string;
+	planVersion: number;
+	planned: number;
+	available: number;
+	shortage: number;
+	owner: string;
+	nextAction: string;
+	createdAt: string;
+	syncStatus: 'PENDING' | 'CONFIRMED';
+}
+
 export function capacityError(status: number) {
 	if (status === 401) return 'Meld je aan met een geldige DHL-sessie.';
 	if (status === 403) return 'Je account heeft geen toegang tot de DHL-planning.';
