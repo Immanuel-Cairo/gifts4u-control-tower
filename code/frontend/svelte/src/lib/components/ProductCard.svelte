@@ -1,5 +1,6 @@
 <script lang="ts">
 	import type { Product } from '../catalog';
+	import { cart } from '../cart.svelte';
 
 	let { product }: { product: Product } = $props();
 
@@ -29,4 +30,12 @@
 	</dl>
 
 	<p class="mt-auto pt-2 text-base font-semibold">{prijs}</p>
+
+	<button
+		type="button"
+		class="rounded-[var(--radius-small)] bg-[var(--color-primary)] px-3 py-2 text-sm font-medium text-white transition-opacity hover:opacity-90"
+		onclick={() => cart.add(product)}
+	>
+		In winkelwagen
+	</button>
 </article>
