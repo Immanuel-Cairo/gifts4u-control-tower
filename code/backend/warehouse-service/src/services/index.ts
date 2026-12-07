@@ -1,0 +1,1 @@
+export { warehouseService } from './WarehouseService.js';
