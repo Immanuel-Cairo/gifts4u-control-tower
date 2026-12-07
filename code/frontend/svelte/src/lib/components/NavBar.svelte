@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { isActiveLink, navLinks } from '../nav';
+	import { cart } from '../cart.svelte';
 
 	let { activePath = '/' }: { activePath?: string } = $props();
 </script>
@@ -15,9 +16,17 @@
 				<a
 					href={link.href}
 					aria-current={isActiveLink(activePath, link.href) ? 'page' : undefined}
-					class="rounded-[var(--radius-small)] px-3 py-2 text-sm transition-colors hover:bg-white/10 aria-[current=page]:bg-white/15"
+					class="inline-flex items-center gap-2 rounded-[var(--radius-small)] px-3 py-2 text-sm transition-colors hover:bg-white/10 aria-[current=page]:bg-white/15"
 				>
 					{link.label}
+					{#if link.href === '/winkelwagen' && cart.count > 0}
+						<span
+							class="inline-flex min-w-5 items-center justify-center rounded-full bg-white px-1.5 py-0.5 text-xs font-semibold text-[var(--color-primary)]"
+							aria-label={`${cart.count} items in winkelwagen`}
+						>
+							{cart.count}
+						</span>
+					{/if}
 				</a>
 			</li>
 		{/each}
