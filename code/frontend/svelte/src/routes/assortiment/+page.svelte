@@ -11,8 +11,7 @@
 	<header class="space-y-2">
 		<h1 class="text-3xl sm:text-4xl">Assortiment</h1>
 		<p class="max-w-2xl text-[var(--color-muted)]">
-			Kies uit onze gepersonaliseerde cadeaus. Elke kaart toont de SKU die door de hele keten
-			gebruikt wordt.
+			Kies een product, maat en kleur en voeg je foto of tekst toe. Wij bedrukken het daarna.
 		</p>
 	</header>
 
@@ -24,7 +23,7 @@
 		</p>
 	{:else}
 		<ul class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-			{#each products as product (product.sku)}
+			{#each products as product (product.code)}
 				<li>
 					<ProductCard {product} />
 				</li>

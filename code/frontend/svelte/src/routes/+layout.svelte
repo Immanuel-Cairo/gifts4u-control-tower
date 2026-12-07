@@ -1,8 +1,8 @@
-<script lang="ts">
+﻿<script lang="ts">
 	import './layout.css';
 	import { onMount } from 'svelte';
 	import NavBar from '#lib/components/NavBar.svelte';
-	import { cart } from '#lib/cart.svelte';
+	import { cart } from '../lib/cart.svelte';
 	import { page } from '$app/state';
 	import type { LayoutProps } from './$types';
 
