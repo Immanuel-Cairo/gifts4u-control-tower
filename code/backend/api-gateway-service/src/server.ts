@@ -20,7 +20,7 @@ app.get('/health', (_req, res) => {
         service: 'api-gateway-service',
         environment: NODE_ENV,
         upstreams: {
-            carService: process.env.CAR_SERVICE_URL || 'http://localhost:4000',
+            printzService: process.env.PRINTZ_SERVICE_URL || 'http://localhost:4000',
             authService: process.env.AUTH_SERVICE_URL || 'http://localhost:4001',
         },
     });
@@ -36,10 +36,10 @@ app.use((_req, res) => {
 app.use(errorHandler);
 
 app.listen(PORT, () => {
-    const carServiceUrl = process.env.CAR_SERVICE_URL || 'http://localhost:4000';
+    const printzServiceUrl = process.env.PRINTZ_SERVICE_URL || 'http://localhost:4000';
     const authUrl = process.env.AUTH_SERVICE_URL || 'http://localhost:4001';
     console.log(`API gateway running at http://localhost:${PORT}`);
     console.log(`Environment: ${NODE_ENV}`);
     AUTH_PATHS.forEach((path) => console.log(`→ ${path.padEnd(14)} → ${authUrl} (public)`));
-    PRINTZ_PATHS.forEach((path) => console.log(`→ ${path.padEnd(14)} → ${carServiceUrl} (public)`));
+    PRINTZ_PATHS.forEach((path) => console.log(`→ ${path.padEnd(14)} → ${printzServiceUrl} (public)`));
 });
