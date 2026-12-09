@@ -1,28 +1,42 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { isValidSku, products } from './catalog.ts';
+import { isValidSku, products, skuFor } from './catalog.ts';
 
-test('catalogus bevat minstens één product met naam, categorie en SKU', () => {
+test('catalogus bevat producten met naam, categorie, maten, kleuren en prijs', () => {
 	assert.ok(products.length > 0);
 
 	for (const product of products) {
-		assert.ok(product.name.trim().length > 0, `naam ontbreekt bij ${product.sku}`);
-		assert.ok(product.category.trim().length > 0, `categorie ontbreekt bij ${product.sku}`);
-		assert.ok(product.sku.trim().length > 0, 'een SKU ontbreekt');
+		assert.ok(product.name.trim().length > 0, `naam ontbreekt bij ${product.code}`);
+		assert.ok(product.category.trim().length > 0, `categorie ontbreekt bij ${product.code}`);
+		assert.ok(product.sizes.length > 0, `maten ontbreken bij ${product.code}`);
+		assert.ok(product.colors.length > 0, `kleuren ontbreken bij ${product.code}`);
+		assert.ok(product.price > 0, `prijs ontbreekt bij ${product.code}`);
 	}
 });
 
-test('elke SKU is uniek binnen de catalogus', () => {
-	const skus = products.map((product) => product.sku);
-	const uniek = new Set(skus);
+test('elke productcode is twee cijfers en uniek', () => {
+	const codes = products.map((product) => product.code);
 
-	assert.equal(uniek.size, skus.length, `dubbele SKU gevonden in ${JSON.stringify(skus)}`);
+	for (const code of codes) {
+		assert.match(code, /^\d{2}$/, `ongeldige productcode: ${code}`);
+	}
+	assert.equal(new Set(codes).size, codes.length, 'dubbele productcode gevonden');
 });
 
-test('elke SKU volgt het formaat <product> <maat> <kleur>', () => {
+test('elke SKU-combinatie volgt het formaat <product> <maat> <kleur> en is uniek', () => {
+	const skus = [];
+
 	for (const product of products) {
-		assert.ok(isValidSku(product.sku), `ongeldige SKU: ${product.sku}`);
+		for (const size of product.sizes) {
+			for (const color of product.colors) {
+				const sku = skuFor(product, size, color.code);
+				assert.ok(isValidSku(sku), `ongeldige SKU: ${sku}`);
+				skus.push(sku);
+			}
+		}
 	}
+
+	assert.equal(new Set(skus).size, skus.length, 'dubbele SKU gevonden');
 });
 
 test('isValidSku keurt geldige en ongeldige SKUs correct', () => {

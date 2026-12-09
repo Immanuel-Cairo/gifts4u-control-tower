@@ -1,5 +1,5 @@
-import type { Product } from './catalog';
 import { addItem, cartCount, cartTotal, removeItem, type CartLine } from './cart';
+import type { Product } from './catalog';
 
 const STORAGE_KEY = 'gifts4u-cart';
 const isBrowser = typeof window !== 'undefined';
@@ -17,13 +17,19 @@ class CartStore {
 	total = $derived(cartTotal(this.lines));
 	count = $derived(cartCount(this.lines));
 
-	add(product: Product, quantity = 1): void {
-		this.lines = addItem(this.lines, product, quantity);
+	add(
+		product: Product,
+		size: string,
+		color: string,
+		quantity = 1,
+		personalization: { photoName?: string; text?: string } = {}
+	): void {
+		this.lines = addItem(this.lines, product, size, color, quantity, personalization);
 		this.persist();
 	}
 
-	remove(sku: string): void {
-		this.lines = removeItem(this.lines, sku);
+	remove(sku: string, photoName = '', text = ''): void {
+		this.lines = removeItem(this.lines, sku, photoName, text);
 		this.persist();
 	}
 
