@@ -5,8 +5,8 @@ import {mkdtempSync,rmSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import jwt from 'jsonwebtoken';
-import {createControlTower} from '../src/control-tower.mjs';
-import {listen,close} from '../src/http.mjs';
+import {createControlTower} from '../dist/app.js';
+import {listen,close} from '../tests/http.mjs';
 
 const serviceKey='webshop-service-test-only-key',dhlKey='dhl-service-test-only-key-123',printzKey='printz-service-test-only-key',secret='admin-session-test-secret';
 const admin=()=>jwt.sign({sub:'42',role:'ADMIN'},secret,{expiresIn:'1h'});
@@ -28,7 +28,7 @@ async function setup(t,options={}){
 test('R32-US-01: an exception for order 1001 leaves its Printing status and every confirmed field intact',async t=>{
   const {ct,send,list,url}=await setup(t);const original=seed(ct),e=event();
   const response=await send(e);assert.equal(response.status,201);assert.deepEqual(await response.json(),{id:e.eventId,duplicate:false});
-  const orders=await (await fetch(url+'/control-tower/orders')).json();assert.deepEqual(orders.orders,[original]);
+  const orders=await (await fetch(url+'/control-tower/orders',{headers:{authorization:`Bearer ${admin()}`}})).json();assert.deepEqual(orders.orders,[original]);
   const responseList=await list();assert.equal(responseList.headers.get('cache-control'),'no-store');
   const {data}=await responseList.json();assert.equal(data.length,1);assert.equal(data[0].cause,'Printmachine storing');assert.deepEqual(data[0].affectedOrderIds,['1001']);assert.equal(data[0].state,'open');
 });

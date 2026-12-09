@@ -2,6 +2,20 @@
 # Each service builds from its own folder and Dockerfile; nothing here is shared config.
 
 services:
+  control-tower-service:
+    build: ./control-tower-service
+    environment:
+      PORT: 4004
+      DATABASE_PATH: /data/control-tower.sqlite
+      JWT_SECRET: ${JWT_SECRET:-dev-secret-change-in-production}
+      WEBSHOP_SERVICE_TOKEN: ${WEBSHOP_SERVICE_TOKEN:-}
+      DHL_SERVICE_TOKEN: ${DHL_SERVICE_TOKEN:-}
+      PRINTZ_SERVICE_TOKEN: ${PRINTZ_SERVICE_TOKEN:-}
+    volumes:
+      - control-tower-data:/data
+    ports:
+      - "4004:4004"
+
   dhl-service:
     build: ./dhl-service
     environment:
@@ -45,13 +59,16 @@ services:
       # Service names resolve on the compose network; localhost would point at the gateway container itself
       CAR_SERVICE_URL: http://car-service:4000
       AUTH_SERVICE_URL: http://auth-service:4001
+      CONTROL_TOWER_SERVICE_URL: http://control-tower-service:4004
     depends_on:
       - car-service
       - auth-service
+      - control-tower-service
     ports:
       - "3000:3000"
 
 volumes:
+  control-tower-data:
   dhl-data:
   car-data:
   auth-data:

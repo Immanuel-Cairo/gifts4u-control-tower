@@ -7,10 +7,10 @@ import {tmpdir} from 'node:os';
 import {resolve,join} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import jwt from 'jsonwebtoken';
-import {createControlTower} from '../src/control-tower.mjs';
-import {listen,close} from '../src/http.mjs';
+import {createControlTower} from '../dist/app.js';
+import {listen,close} from '../tests/http.mjs';
 
-const root=resolve(process.argv[2]??'../backend/dhl-service');
+const root=resolve(process.argv[2]??'../dhl-service');
 const {createApp}=await import(pathToFileURL(join(root,'dist/app.js')).href);
 const {createPrismaClient}=await import(pathToFileURL(join(root,'dist/lib/prisma.js')).href);
 const directory=mkdtempSync(join(tmpdir(),'dhl-ct149-'));

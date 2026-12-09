@@ -3,4 +3,5 @@
 	<p class="max-w-2xl text-[var(--color-muted)]">
 		Bestel gepersonaliseerde cadeaus en volg je order door de hele keten.
 	</p>
+	<a class="inline-block font-semibold underline" href="/control-tower">Open Control Tower</a>
 </section>

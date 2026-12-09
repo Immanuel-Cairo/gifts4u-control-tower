@@ -2,7 +2,7 @@
 	import './layout.css';
 	import { onMount } from 'svelte';
 	import NavBar from '#lib/components/NavBar.svelte';
-	import { cart } from '#lib/cart.svelte';
+	import { cart } from '#lib/cart.svelte.js';
 	import { page } from '$app/state';
 	import type { LayoutProps } from './$types';
 
