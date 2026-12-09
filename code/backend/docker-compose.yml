@@ -5,7 +5,7 @@ services:
   control-tower-service:
     build: ./control-tower-service
     environment:
-      PORT: 4004
+      PORT: 4005
       DATABASE_PATH: /data/control-tower.sqlite
       JWT_SECRET: ${JWT_SECRET:-dev-secret-change-in-production}
       WEBSHOP_SERVICE_TOKEN: ${WEBSHOP_SERVICE_TOKEN:-}
@@ -14,7 +14,7 @@ services:
     volumes:
       - control-tower-data:/data
     ports:
-      - "4004:4004"
+      - "4005:4005"
 
   dhl-service:
     build: ./dhl-service
@@ -59,7 +59,7 @@ services:
       # Service names resolve on the compose network; localhost would point at the gateway container itself
       CAR_SERVICE_URL: http://car-service:4000
       AUTH_SERVICE_URL: http://auth-service:4001
-      CONTROL_TOWER_SERVICE_URL: http://control-tower-service:4004
+      CONTROL_TOWER_SERVICE_URL: http://control-tower-service:4005
     depends_on:
       - car-service
       - auth-service

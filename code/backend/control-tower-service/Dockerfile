@@ -13,6 +13,6 @@ COPY --from=build /app/node_modules ./node_modules
 COPY --from=build /app/dist ./dist
 RUN mkdir /data && chown node:node /data
 USER node
-ENV PORT=4004 DATABASE_PATH=/data/control-tower.sqlite
-EXPOSE 4004
+ENV PORT=4005 DATABASE_PATH=/data/control-tower.sqlite
+EXPOSE 4005
 CMD ["node", "dist/server.js"]

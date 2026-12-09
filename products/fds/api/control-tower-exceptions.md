@@ -1,12 +1,12 @@
 # R32-US-01 / #149 — Uitzonderingen apart van bevestigde status
 
-De bestaande [Control Tower-implementatie](../../../code/supply-chain-poc/README.md) ontvangt en toont uitzonderingen. Dit is de ontvangende kant voor de DHL-capaciteitstekorten uit #132 / PR #217. De PR voor #149 begint rechtstreeks op `origin/develop` en is zelfstandig testbaar; de DHL-commits zijn geen onderdeel van deze wijziging.
+De bestaande [Control Tower-implementatie](../../../code/backend/control-tower-service/README.md) ontvangt en toont uitzonderingen. Dit is de ontvangende kant voor de DHL-capaciteitstekorten uit #132 / PR #217. De PR voor #149 begint rechtstreeks op `origin/develop` en is zelfstandig testbaar; de DHL-commits zijn geen onderdeel van deze wijziging.
 
 Ontwerpbronnen: [UC-CT-01](../use-cases/control-tower.md) H1–H5, [Control Tower API](control-tower.md) `PartnerEvent`/`ExceptionEvent`/`Ack`, [stroomcatalogus](flows.md) F18/F19 en het [groen-paarse frontendprototype](../../prototype/index.html). De UI toont de goederenketen als verbonden stadia en transporttrajecten. Een uitzondering en een ETA zijn geen bevestiging van een nieuwe orderstatus.
 
 ## Acceptatiecriterium
 
-Gegeven order **1001** met bevestigde status **Printing**, wanneer Printz een printstoring registreert, dan blijft de volledige bestaande orderprojectie ongewijzigd en verschijnt een afzonderlijke open uitzondering. De API-test vergelijkt de hele oorspronkelijke projectie; de browsertest controleert beide zichtbaar in hetzelfde scherm. De bestaande Printing-projectie is expliciete testdata: de normale Printing-eventontvanger hoort bij vervolgwerk voor het centrale orderoverzicht, niet bij deze story.
+Gegeven order **1001** met bevestigde status **Printing**, wanneer Printz een printstoring registreert, dan blijft de volledige bestaande orderprojectie ongewijzigd en verschijnt een afzonderlijke open uitzondering. De backendtest vergelijkt de hele oorspronkelijke projectie. De Svelte-route toont de bevestigde status en de uitzondering afzonderlijk. De bestaande Printing-projectie is expliciete testdata: de normale Printing-eventontvanger hoort bij vervolgwerk voor het centrale orderoverzicht, niet bij deze story.
 
 ## Ontvangstcontract
 
@@ -42,14 +42,15 @@ Fouten: 400 ongeldige JSON; 401 ontbrekende/ongeldige identiteit; 403 bron past 
 
 Het oorspronkelijke event en de aparte exceptionprojectie worden binnen één SQLite-transactie vastgelegd. De unieke sleutel voor ontvangst is `(source, eventId)`, voor de uitzondering `(source, exceptionId)`. Canonieke JSON vergelijkt inhoud ongeacht objectveldvolgorde. Een veranderde payload bij hetzelfde event of een tweede registratie-event voor dezelfde uitzondering geeft 409. Een exacte retry geeft de eerdere ontvangst terug, ook na herstart. Een fout bij het schrijven van de projectie rolt de ontvangst terug. Een 201 wordt pas na commit verstuurd.
 
-`GET /control-tower/exceptions?state=open` is de aanvullende leesoperatie voor deze verticale slice. Geeft `{ data: [...] }` met de exceptionvelden, bron, event-ID, gebeurtenistijd en ontvangsttijd. Alleen een geverifieerde bestaande ADMIN-sessie (HS256, `sub`, niet-verlopen `exp`) via Bearer of `token`-cookie krijgt toegang. Broncredentials geven geen leesrechten. Responses zijn `no-store`. Andere filters worden afgewezen.
+`GET /control-tower/orders` en `GET /control-tower/exceptions?state=open` vereisen beide ADMIN-toegang. De exceptionroute is de aanvullende leesoperatie voor deze verticale slice. Geeft `{ data: [...] }` met de exceptionvelden, bron, event-ID, gebeurtenistijd en ontvangsttijd. Alleen een geverifieerde bestaande ADMIN-sessie (HS256, `sub`, niet-verlopen `exp`) via Bearer of `token`-cookie krijgt toegang. Broncredentials geven geen leesrechten. Responses zijn `no-store`. Andere filters worden afgewezen.
 
-De frontend vervangt partnertekst alleen via `textContent`, toont ontbrekende ETA als onbekend en maakt geen automatische statusovergangen. Bij een netwerkfout blijven eerdere feiten met een verouderingsmelding staan; 401/403 verwijdert geladen gegevens. Automatische verversing sluit geopende details niet wanneer de inhoud gelijk blijft.
+De frontend staat in `code/frontend/svelte/src/routes/control-tower`. Svelte ontsnapt partnertekst automatisch; er wordt geen HTML uit events geïnjecteerd. De route gebruikt de bestaande API-helper en de API-gateway, toont ontbrekende ETA als onbekend en maakt geen automatische statusovergangen. Bij een API-fout of verlopen toegang worden geen lege resultaten als actuele feiten getoond; de foutmelding vervangt het overzicht. Met Vernieuwen wordt opnieuw geladen. De laatste ophaaltijd is zichtbaar. De verbonden keten blijft ook op mobiel behouden.
 
 ## Verificatie en resterende scope
 
-- 25 HTTP-/SQLite-integratietests: bestaande webshopflow, story-acceptatie, echte transacties/rollback, duurzame herstart, dubbele/gelijktijdige verzoeken, onbekende orders, schema en toegang.
-- Vier Playwright-tests tegen de echte Control Tower-server: Printing plus uitzondering, mobiele DHL-capaciteitsmelding met keten, verlopen toegang/HTML-injectie en gegevensbehoud bij uitval. Screenshots op desktop en mobiel gecontroleerd.
-- `npm run test:dhl -- <DHL-servicemap>` test de daadwerkelijk gebouwde DHL-service uit PR #217 met tijdelijke gemigreerde databases: 120−100=20, ontvangstbevestiging, deduplicatie en retry na uitval/herstart. Deze aanvullende proef is lokaal geslaagd; de CI-test van de ontvanger blijft onafhankelijk van die nog openstaande PR.
+- Backend: twaalf HTTP-/SQLite-tests voor story-acceptatie, orderontvangst, transacties/rollback, duurzame herstart, dubbele/gelijktijdige verzoeken, onbekende orders, schema en toegang.
+- Gateway: twee HTTP-tests voor paden, headers, JSON-body en uitval.
+- Frontend: Svelte-typecheck, ESLint, Prettier en productiebuild. Op verzoek geen frontendtests voor deze story; de eerdere Playwright-tests zijn verwijderd.
+- `npm run test:dhl -- <DHL-servicemap>` blijft beschikbaar als optionele aanvullende proef met de gebouwde DHL-service uit PR #217. De ontvanger-CI blijft onafhankelijk van die PR.
 
-De bestaande Control Tower-code staat in `code/supply-chain-poc`; deze wijziging maakt er geen nieuwe productie-uitrol of Svelte-route van. De oorspronkelijke orderdemo-API blijft lokaal en afzonderlijk van de beveiligde nieuwe exceptionlees-API. Nieuwe partnerstatussen, beslissingen, klantberichten en het oplossen van uitzonderingen zijn niet geïmplementeerd. Productie-integratie met gateway, beheerderlogin en deployment blijft vervolgwerk. De gekoppelde DHL- en Control Tower-processen werken lokaal daadwerkelijk samen; er is geen externe DHL-provider gebruikt.
+De backend staat in `code/backend/control-tower-service` (Express/TypeScript, poort 4005), met behoud van het bestaande SQLite-opslagschema. De oude losse demo is verwijderd. De frontend staat uitsluitend in de Svelte-app, met een link vanaf Home. De gateway en Docker Compose zijn aangesloten; dit is geen productie-uitrol. Nieuwe partnerstatussen, beslissingen, klantberichten, een loginpagina en het oplossen van uitzonderingen zijn niet geïmplementeerd. Het scherm gebruikt een bestaande ADMIN-sessie; er worden geen credentials of fictieve orders aangemaakt.

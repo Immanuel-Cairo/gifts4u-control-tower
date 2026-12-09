@@ -4,22 +4,22 @@ Concept voor review · #190 / #180. [Stroomcatalogus](flows.md) verbindt DFD-F-I
 
 | Organisatie | Contract | Status |
 | --- | --- | --- |
-| Webshop | [API-specificatie](webshop.md) | POST /webshop/orders en GET /webshop/orders/{orderId} in lokale PoC; overige routes ontwerp |
+| Webshop | [API-specificatie](webshop.md) | Losse demo verwijderd; realisatie volgt de webshop-service |
 | Import | [API-specificatie](import.md) | Ontwerp |
-| Magazijn | [API-specificatie](warehouse.md) | Ontwerp; PoC gebruikt vaste voorraadstub |
+| Magazijn | [API-specificatie](warehouse.md) | Ontwerp; oude vaste voorraadstub verwijderd |
 | Printz | [API-specificatie v1 (referentie)](printz.md) | Vijf routes conform aangeleverde referentie; volledige uitvoering nog ontwerp |
 | DHL | [API-specificatie](dhl.md) | Ontwerp; geen echte DHL-verbinding |
-| Control Tower | [API-specificatie](control-tower.md) | POST /control-tower/events en GET /control-tower/orders in lokale PoC; overige routes ontwerp |
+| Control Tower | [API-specificatie](control-tower.md) | Orderontvangst en DHL/Printz-uitzonderingen in backendservice; overzicht in Svelte via gateway |
 
-Elke specificatie is één draw.io-blad (met PNG-export) in de stijl van de Printz-referentie: algemeen, endpoints met F-nummers en status (PoC of ontwerp), gedragsregels, berichtdefinities, foutafhandeling en een JSON-voorbeeld. Er zijn geen afzonderlijke JSON-contractbestanden; de draw.io-specificatie is leidend. Er zijn geen echte externe serveradressen of credentials opgenomen.
+De draw.io-platen beschrijven het ontwerp; voor de actuele realisatiestatus geldt deze tabel en de gekoppelde contractuitwerking. Elke specificatie is één draw.io-blad (met PNG-export) in de stijl van de Printz-referentie: algemeen, endpoints met F-nummers en status (PoC of ontwerp), gedragsregels, berichtdefinities, foutafhandeling en een JSON-voorbeeld. Er zijn geen afzonderlijke JSON-contractbestanden; de draw.io-specificatie is leidend. Er zijn geen echte externe serveradressen of credentials opgenomen.
 
 ## Uitgevoerde slice
 
-Een order gaat met `Idempotency-Key` naar de Webshop. Order en Order Received-event worden samen opgeslagen. De webshop verstuurt het event met `X-Service-Key` naar de Control Tower, die bron, schema en identiteit controleert. Na succesvolle ontvangst wordt de uitgaande update delivered. Bij timeout/uitval blijft hij pending en wordt hij met dezelfde inhoud opnieuw aangeboden.
+De [Control Tower-service](../../../code/backend/control-tower-service/README.md) ontvangt OrderReceived en DHL/Printz exception.raised. Ontvangen event en afzonderlijke projectie worden atomair opgeslagen. Een exacte herhaling geeft 200 met duplicate=true; een nieuw event 201; gewijzigde inhoud bij dezelfde sleutel 409. Een uitzondering verandert de bevestigde orderstatus niet.
 
-De Control Tower slaat ontvangen event en orderprojectie atomair op. Exact dezelfde eventinhoud geeft 200 en duplicate=true; nieuwe ontvangst geeft 201; een bestaande sleutel met gewijzigde inhoud geeft 409. De projectie bevat geen adres of klantfoto. Bron en gebeurtenistijd zijn zichtbaar; ETA is onbekend en exceptions zijn nog niet geïmplementeerd.
+Het overzicht staat in de bestaande Svelte-app op /control-tower en gaat via de API-gateway. Beide leesroutes vereisen een bestaande ADMIN-sessie. ETA blijft onbekend zonder bevestigde gegevens. De losse webshopdemo en voorraadstub zijn verwijderd; daarmee is geen complete webshop-magazijnintegratie gerealiseerd.
 
-Voorbeeldberichten: [Webshop](webshop.md) (order) · [Control Tower](control-tower.md) (berichtdefinitie OrderReceived) · [Starten en tests](../../../code/supply-chain-poc/README.md)
+Zie [Control Tower-contract](control-tower-exceptions.md) voor de precieze validatie, foutcodes, toegang en beperkingen. De overige organisatiespecificaties en diagrammen blijven ontwerp waar geen concrete implementatie is vermeld.
 
 ## Fouten en gedragsregels
 
