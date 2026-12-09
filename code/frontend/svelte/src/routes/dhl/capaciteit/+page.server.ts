@@ -9,11 +9,10 @@ export const load: PageServerLoad = async ({ url, fetch, locals, setHeaders }) =
 		url.searchParams.get('date') ??
 		new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Amsterdam' }).format(new Date());
 	try {
-		const response = await api(
-			fetch,
-			`/dhl/capacity?date=${encodeURIComponent(date)}`, {
- headers: locals.token ? { Authorization: `Bearer ${locals.token}` } : {}, signal: AbortSignal.timeout(8000) }
-		);
+		const response = await api(fetch, `/dhl/capacity?date=${encodeURIComponent(date)}`, {
+			headers: locals.token ? { Authorization: `Bearer ${locals.token}` } : {},
+			signal: AbortSignal.timeout(8000)
+		});
 		if (response.status === 404) return { date, capacity: null, message: null, canEdit: true };
 		if (!response.ok)
 			return { date, capacity: null, message: capacityError(response.status), canEdit: false };
@@ -40,15 +39,12 @@ export const actions: Actions = {
 		const counts = planningCounts(values.planned, values.available, values.version);
 		if (!counts) return fail(422, { message: capacityError(422), values, saved: false });
 		try {
-			const response = await api(
-				fetch,
-				`/dhl/capacity?date=${encodeURIComponent(values.date)}`, {
- headers: locals.token ? { Authorization: `Bearer ${locals.token}` } : {},
-					method: 'PUT',
-					body: JSON.stringify(counts),
-					signal: AbortSignal.timeout(8000)
-				}
-			);
+			const response = await api(fetch, `/dhl/capacity?date=${encodeURIComponent(values.date)}`, {
+				headers: locals.token ? { Authorization: `Bearer ${locals.token}` } : {},
+				method: 'PUT',
+				body: JSON.stringify(counts),
+				signal: AbortSignal.timeout(8000)
+			});
 			if (!response.ok)
 				return fail(response.status, {
 					message: capacityError(response.status),
