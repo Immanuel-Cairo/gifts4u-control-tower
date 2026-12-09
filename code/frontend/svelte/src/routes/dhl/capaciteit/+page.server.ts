@@ -20,11 +20,10 @@ export const load: PageServerLoad = async ({ url, fetch, locals, setHeaders }) =
 		exceptionMessage: null as string | null
 	};
 	try {
-		const response = await api(
-			fetch,
-			`/dhl/capacity/exceptions?date=${encodeURIComponent(date)}`, {
- headers: locals.token ? { Authorization: `Bearer ${locals.token}` } : {}, signal: AbortSignal.timeout(8000) }
-		);
+		const response = await api(fetch, `/dhl/capacity/exceptions?date=${encodeURIComponent(date)}`, {
+			headers: locals.token ? { Authorization: `Bearer ${locals.token}` } : {},
+			signal: AbortSignal.timeout(8000)
+		});
 		if (response.ok) exceptionData.exceptions = (await response.json()).data;
 		else if (response.status >= 500)
 			exceptionData.exceptionMessage = 'De tekortmeldingen konden niet worden geladen.';
@@ -32,11 +31,10 @@ export const load: PageServerLoad = async ({ url, fetch, locals, setHeaders }) =
 		exceptionData.exceptionMessage = 'De tekortmeldingen konden niet worden geladen.';
 	}
 	try {
-		const response = await api(
-			fetch,
-			`/dhl/capacity?date=${encodeURIComponent(date)}`, {
- headers: locals.token ? { Authorization: `Bearer ${locals.token}` } : {}, signal: AbortSignal.timeout(8000) }
-		);
+		const response = await api(fetch, `/dhl/capacity?date=${encodeURIComponent(date)}`, {
+			headers: locals.token ? { Authorization: `Bearer ${locals.token}` } : {},
+			signal: AbortSignal.timeout(8000)
+		});
 		if (response.status === 404)
 			return { ...exceptionData, date, capacity: null, message: null, canEdit: true };
 		if (!response.ok)
@@ -71,7 +69,7 @@ export const actions: Actions = {
 		};
 		try {
 			const response = await api(fetch, '/dhl/capacity/exceptions', {
- headers: locals.token ? { Authorization: `Bearer ${locals.token}` } : {},
+				headers: locals.token ? { Authorization: `Bearer ${locals.token}` } : {},
 				method: 'POST',
 				body: JSON.stringify({ ...exceptionValues, version: Number(exceptionValues.version) }),
 				signal: AbortSignal.timeout(10000)
@@ -106,8 +104,13 @@ export const actions: Actions = {
 		try {
 			const response = await api(
 				fetch,
-				`/dhl/capacity/exceptions/${encodeURIComponent(String(body.get('exceptionId') ?? ''))}/retry`, {
- headers: locals.token ? { Authorization: `Bearer ${locals.token}` } : {}, method: 'POST', body: '{}', signal: AbortSignal.timeout(10000) }
+				`/dhl/capacity/exceptions/${encodeURIComponent(String(body.get('exceptionId') ?? ''))}/retry`,
+				{
+					headers: locals.token ? { Authorization: `Bearer ${locals.token}` } : {},
+					method: 'POST',
+					body: '{}',
+					signal: AbortSignal.timeout(10000)
+				}
 			);
 			if (!response.ok)
 				return fail(response.status, {
@@ -140,15 +143,12 @@ export const actions: Actions = {
 		const counts = planningCounts(values.planned, values.available, values.version);
 		if (!counts) return fail(422, { message: capacityError(422), values, saved: false });
 		try {
-			const response = await api(
-				fetch,
-				`/dhl/capacity?date=${encodeURIComponent(values.date)}`, {
- headers: locals.token ? { Authorization: `Bearer ${locals.token}` } : {},
-					method: 'PUT',
-					body: JSON.stringify(counts),
-					signal: AbortSignal.timeout(8000)
-				}
-			);
+			const response = await api(fetch, `/dhl/capacity?date=${encodeURIComponent(values.date)}`, {
+				headers: locals.token ? { Authorization: `Bearer ${locals.token}` } : {},
+				method: 'PUT',
+				body: JSON.stringify(counts),
+				signal: AbortSignal.timeout(8000)
+			});
 			if (!response.ok)
 				return fail(response.status, {
 					message: capacityError(response.status),
