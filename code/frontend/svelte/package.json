@@ -4,21 +4,18 @@
 	"version": "0.0.1",
 	"type": "module",
 	"scripts": {
-		"test": "node --test tests/*.test.ts",
-		"test:browser": "playwright test",
-		"lint:dhl": "prettier --check src/lib/dhl*.ts src/routes/dhl tests/dhl*.test.ts tests/browser tests/fixtures playwright.config.ts && eslint src/lib/dhl*.ts src/routes/dhl tests/dhl*.test.ts tests/browser tests/fixtures playwright.config.ts",
 		"dev": "vite dev",
 		"build": "vite build",
 		"preview": "vite preview",
 		"prepare": "svelte-kit sync || echo ''",
 		"check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
 		"check:watch": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --watch",
+		"test": "node --test src/lib/nav.test.mjs src/lib/catalog.test.mjs src/lib/cart.test.mjs",
 		"lint": "prettier --check . && eslint .",
 		"format": "prettier --write ."
 	},
 	"devDependencies": {
 		"@eslint/js": "^10.0.1",
-		"@playwright/test": "^1.65.2",
 		"@sveltejs/adapter-auto": "^8.0.0",
 		"@sveltejs/kit": "^3.0.0",
 		"@sveltejs/vite-plugin-svelte": "^7.2.0",

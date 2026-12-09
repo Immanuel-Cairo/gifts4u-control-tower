@@ -11,9 +11,8 @@ export const load: PageServerLoad = async ({ url, fetch, locals, setHeaders }) =
 	try {
 		const response = await api(
 			fetch,
-			locals.token,
-			`/dhl/capacity?date=${encodeURIComponent(date)}`,
-			{ signal: AbortSignal.timeout(8000) }
+			`/dhl/capacity?date=${encodeURIComponent(date)}`, {
+ headers: locals.token ? { Authorization: `Bearer ${locals.token}` } : {}, signal: AbortSignal.timeout(8000) }
 		);
 		if (response.status === 404) return { date, capacity: null, message: null, canEdit: true };
 		if (!response.ok)
@@ -43,9 +42,8 @@ export const actions: Actions = {
 		try {
 			const response = await api(
 				fetch,
-				locals.token,
-				`/dhl/capacity?date=${encodeURIComponent(values.date)}`,
-				{
+				`/dhl/capacity?date=${encodeURIComponent(values.date)}`, {
+ headers: locals.token ? { Authorization: `Bearer ${locals.token}` } : {},
 					method: 'PUT',
 					body: JSON.stringify(counts),
 					signal: AbortSignal.timeout(8000)

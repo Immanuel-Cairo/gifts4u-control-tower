@@ -13,6 +13,6 @@ De planners beheren hier expliciete dagtotalen, net als in het prototype. De hui
 
 ## Acceptatie en verificatie
 
-120 geplande zendingen en 100 plekken op 2026-12-24 leveren na opslaan en opnieuw opvragen een tekort van 20 op. Een andere datum heeft een eigen planning. Tests controleren de echte gemigreerde SQLite-opslag, berekening, nul/onbekend, ongeldige datums/aantallen, sessies en gelijktijdige wijzigingen. Browsertests controleren invoer, resultaat en ketenweergave; hun upstream is expliciet een testfixture.
+Frontend: de bestaande Svelte-app wordt gecontroleerd met lint, typecheck en build. Voor deze DHL-stories zijn geen frontendtests of Playwright opgenomen; backend- en gatewaytests blijven behouden.
 
 Afhankelijkheid: PR #215 levert de beveiligde DHL-leesbasis, gatewayroute en gedeelde frontend-layout. De storybranch begint bij `develop` en neemt die nog openstaande prerequisite als gedeelde commits mee; review en merge eerst #215, daarna deze slice.

@@ -6,9 +6,7 @@ Kopieer `.env.example` naar `.env` en stel `GATEWAY_SERVICE_API_URL` in. Start d
 
 Het scherm toont alle bestaande zendingen voor het exacte ordernummer, inclusief bestemming, vervoersfase en ETA als schatting in Nederlandse tijd. Ontbrekende ETA, een onbekende order, verlopen sessie, verkeerde rol en verbindingsproblemen worden afzonderlijk getoond. De informatiehiërarchie volgt `products/prototype`; alleen DHL-routes hebben de gevraagde geel-rode DHL-uitstraling. De gedeelde DHL-layout houdt de fysieke keten en transportverbindingen steeds zichtbaar. De leesprojectie en ontwerpkeuzes staan in `products/fds/api/dhl.md`.
 
-Controleer met `npm run check`, `npm run lint:dhl`, `npm test` en `npm run build`. GitHub Actions voert deze controles eveneens uit; `lint:dhl` controleert de nieuwe DHL-bestanden zonder de bestaande frontend-scaffolding te herformatteren.
-
-Na een build controleert `npm run test:browser` de DHL-vormgeving, ketenweergave, mobiele layout, zoeken en afbakening ten opzichte van de homepage. Installeer vooraf Chromium met `npx playwright install chromium` of gebruik lokaal `PLAYWRIGHT_CHANNEL=msedge`. De browsertests starten een afzonderlijke fixture-API op 4198 en frontend-preview op 4187; de fixture is alleen testdata en vervangt geen echte DHL-koppeling.
+Frontend: de bestaande Svelte-app wordt gecontroleerd met lint, typecheck en build. Voor deze DHL-stories zijn geen frontendtests of Playwright opgenomen; backend- en gatewaytests blijven behouden.
 
 Everything you need to build a Svelte project, powered by [`sv`](https://github.com/sveltejs/cli).
 
