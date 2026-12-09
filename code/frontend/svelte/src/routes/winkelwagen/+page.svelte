@@ -31,13 +31,23 @@
 		</p>
 	{:else}
 		<ul class="space-y-3">
-			{#each cart.lines as line (line.sku)}
+			{#each cart.lines as line (`${line.sku}|${line.photoName}|${line.text}`)}
 				<li
 					class="flex flex-wrap items-center justify-between gap-4 rounded-[var(--radius)] border border-[var(--color-border)] bg-white p-4"
 				>
 					<div class="space-y-1">
 						<p class="font-semibold">{line.name}</p>
 						<p class="font-mono text-sm text-[var(--color-muted)]">{line.sku}</p>
+						{#if line.photoName}
+							<p class="text-sm text-[var(--color-muted)]">
+								Foto/ontwerp: <span class="font-medium">{line.photoName}</span>
+							</p>
+						{/if}
+						{#if line.text}
+							<p class="text-sm text-[var(--color-muted)]">
+								Tekst: <span class="font-medium">“{line.text}”</span>
+							</p>
+						{/if}
 					</div>
 					<div class="flex items-center gap-4">
 						<span class="text-sm text-[var(--color-muted)]">
@@ -47,7 +57,7 @@
 						<button
 							type="button"
 							class="text-sm text-[var(--color-accent)] underline"
-							onclick={() => cart.remove(line.sku)}
+							onclick={() => cart.remove(line.sku, line.photoName, line.text)}
 						>
 							Verwijderen
 						</button>
