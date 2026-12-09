@@ -26,6 +26,6 @@ Alleen een succesvolle HTTP-respons met `{ id: <eventId>, duplicate: <boolean> }
 
 ## Verificatie en afhankelijkheid
 
-Tests gebruiken een echte gemigreerde SQLite-database en een lokale HTTP-ontvanger: 120 gepland minus 100 beschikbaar geeft een melding met tekort 20; gewijzigde planning behoudt die momentopname; gelijktijdige/dubbele verzoeken leveren één melding; ontbrekend tekort, verouderde versies, ongeldige invoer en ontbrekende sessies worden geweigerd. Opslagfalen verzendt niets. Herstart, onbereikbare ontvanger, foutieve bevestiging en herhaling met hetzelfde event zijn afgedekt. De browsertest controleert aanmaken, herladen, bevestigen en mobiel scherm zonder horizontale overloop, met de keten zichtbaar.
+Frontend: de bestaande Svelte-app wordt gecontroleerd met lint, typecheck en build. Voor deze DHL-stories zijn geen frontendtests of Playwright opgenomen; backend- en gatewaytests blijven behouden.
 
 Deze branch bevat de gedeelde commits van PR #215 en #216 omdat de dagplanning nodig is. Review en mergevolgorde: #215, #216, deze story. De eigen wijziging is afzonderlijk te beoordelen vanaf `feature/R23-US-01-dhl-capaciteit`.

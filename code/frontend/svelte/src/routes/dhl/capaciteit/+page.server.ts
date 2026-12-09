@@ -22,9 +22,8 @@ export const load: PageServerLoad = async ({ url, fetch, locals, setHeaders }) =
 	try {
 		const response = await api(
 			fetch,
-			locals.token,
-			`/dhl/capacity/exceptions?date=${encodeURIComponent(date)}`,
-			{ signal: AbortSignal.timeout(8000) }
+			`/dhl/capacity/exceptions?date=${encodeURIComponent(date)}`, {
+ headers: locals.token ? { Authorization: `Bearer ${locals.token}` } : {}, signal: AbortSignal.timeout(8000) }
 		);
 		if (response.ok) exceptionData.exceptions = (await response.json()).data;
 		else if (response.status >= 500)
@@ -35,9 +34,8 @@ export const load: PageServerLoad = async ({ url, fetch, locals, setHeaders }) =
 	try {
 		const response = await api(
 			fetch,
-			locals.token,
-			`/dhl/capacity?date=${encodeURIComponent(date)}`,
-			{ signal: AbortSignal.timeout(8000) }
+			`/dhl/capacity?date=${encodeURIComponent(date)}`, {
+ headers: locals.token ? { Authorization: `Bearer ${locals.token}` } : {}, signal: AbortSignal.timeout(8000) }
 		);
 		if (response.status === 404)
 			return { ...exceptionData, date, capacity: null, message: null, canEdit: true };
@@ -72,7 +70,8 @@ export const actions: Actions = {
 			nextAction: String(body.get('nextAction') ?? '')
 		};
 		try {
-			const response = await api(fetch, locals.token, '/dhl/capacity/exceptions', {
+			const response = await api(fetch, '/dhl/capacity/exceptions', {
+ headers: locals.token ? { Authorization: `Bearer ${locals.token}` } : {},
 				method: 'POST',
 				body: JSON.stringify({ ...exceptionValues, version: Number(exceptionValues.version) }),
 				signal: AbortSignal.timeout(10000)
@@ -107,9 +106,8 @@ export const actions: Actions = {
 		try {
 			const response = await api(
 				fetch,
-				locals.token,
-				`/dhl/capacity/exceptions/${encodeURIComponent(String(body.get('exceptionId') ?? ''))}/retry`,
-				{ method: 'POST', body: '{}', signal: AbortSignal.timeout(10000) }
+				`/dhl/capacity/exceptions/${encodeURIComponent(String(body.get('exceptionId') ?? ''))}/retry`, {
+ headers: locals.token ? { Authorization: `Bearer ${locals.token}` } : {}, method: 'POST', body: '{}', signal: AbortSignal.timeout(10000) }
 			);
 			if (!response.ok)
 				return fail(response.status, {
@@ -144,9 +142,8 @@ export const actions: Actions = {
 		try {
 			const response = await api(
 				fetch,
-				locals.token,
-				`/dhl/capacity?date=${encodeURIComponent(values.date)}`,
-				{
+				`/dhl/capacity?date=${encodeURIComponent(values.date)}`, {
+ headers: locals.token ? { Authorization: `Bearer ${locals.token}` } : {},
 					method: 'PUT',
 					body: JSON.stringify(counts),
 					signal: AbortSignal.timeout(8000)
