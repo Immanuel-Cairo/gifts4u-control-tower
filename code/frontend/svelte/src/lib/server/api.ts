@@ -6,16 +6,14 @@ import type { Cookies } from '@sveltejs/kit';
  */
 export function api(
 	fetch: typeof globalThis.fetch,
-	token: string | undefined,
 	path: string,
 	init: RequestInit = {}
 ): Promise<Response> {
+	const headers = new Headers(init.headers);
+	if (!headers.has('Content-Type')) headers.set('Content-Type', 'application/json');
 	return fetch(`${GATEWAY_SERVICE_API_URL}${path}`, {
 		...init,
-		headers: {
-			'Content-Type': 'application/json',
-			...(token ? { Authorization: `Bearer ${token}` } : {})
-		}
+		headers
 	});
 }
 
