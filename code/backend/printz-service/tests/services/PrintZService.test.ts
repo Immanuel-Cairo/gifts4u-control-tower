@@ -1,12 +1,21 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
+
+vi.mock('../../src/lib/prisma.js', () => ({
+  prisma: {
+    printJob: {
+      findMany: vi.fn().mockResolvedValue([]),
+    },
+  },
+}));
+
 import { PrintZService } from '../../src/services/PrintZService.js';
 
 describe('PrintZService', () => {
-  it('getAllOrders returns an array', async () => {
+  it('getPrintJobs returns an array', async () => {
     const service = new PrintZService();
 
-    const orders = await service.getAllOrders();
+    const printJobs = await service.getPrintJobs();
 
-    expect(Array.isArray(orders)).toBe(true);
+    expect(Array.isArray(printJobs)).toBe(true);
   });
 });
