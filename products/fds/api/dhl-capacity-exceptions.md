@@ -22,9 +22,11 @@ Stel `CONTROL_TOWER_PARTNER_EVENTS_URL` en `CONTROL_TOWER_TOKEN` in om het beric
 
 Alleen een succesvolle HTTP-respons met `{ id: <eventId>, duplicate: <boolean> }` bevestigt ontvangst. Zonder configuratie, bij netwerkfouten of bij een afwijkende bevestiging blijft de melding duurzaam `PENDING`; de frontend zegt “wacht op bevestiging”. Een geldige bevestiging maakt haar `CONFIRMED`. Dit betekent ontvangen, niet opgelost.
 
-**Integratiegrens:** de huidige Control Tower-PoC implementeert de voorgestelde `/control-tower/partner-events`-ontvanger nog niet. De verzendkant is hier gebouwd en tegen een lokale HTTP-ontvanger getest. Werkelijke ontvangst en verwerking in Control Tower zijn nog niet end-to-end geverifieerd. De melding is lokaal wel beschikbaar en gaat bij herstart niet verloren. Er wordt geen fictieve ontvangst of opgelost-status getoond.
+**Integratiegrens:** de ontvangende `/control-tower/partner-events`-route staat in PR #218, in `code/backend/control-tower-service`; de frontend staat daar in de bestaande Svelte-app. De daadwerkelijke services zijn lokaal samen gecontroleerd op tekort 20, passende ontvangstbevestiging, deduplicatie en retry na uitval/herstart. Beide PR's moeten nog worden samengevoegd. Zonder ingestelde ontvanger of geldige bevestiging blijft de melding duurzaam in afwachting. Er wordt geen fictieve ontvangst of opgelost-status getoond; er is geen productie-uitrol of externe DHL-provider getest.
 
 ## Verificatie en afhankelijkheid
+
+De backendtests gebruiken echte gemigreerde SQLite-databases en een lokale HTTP-ontvanger. Ze dekken de momentopname, versiecontrole, idempotentie, atomische opslag, afwijkende bevestiging en herstart. De echte Control Tower-koppeling kan aanvullend met het integratiescript uit PR #218 worden gecontroleerd.
 
 Frontend: de bestaande Svelte-app wordt gecontroleerd met lint, typecheck en build. Voor deze DHL-stories zijn geen frontendtests of Playwright opgenomen; backend- en gatewaytests blijven behouden.
 
