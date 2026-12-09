@@ -6,7 +6,6 @@ import type { Cookies } from '@sveltejs/kit';
  */
 export function api(
 	fetch: typeof globalThis.fetch,
-	token: string | undefined,
 	path: string,
 	init: RequestInit = {}
 ): Promise<Response> {
@@ -14,7 +13,6 @@ export function api(
 		...init,
 		headers: {
 			'Content-Type': 'application/json',
-			...(token ? { Authorization: `Bearer ${token}` } : {})
 		}
 	});
 }
