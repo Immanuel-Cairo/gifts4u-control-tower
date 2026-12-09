@@ -17,7 +17,7 @@
 	<nav class="dhl-navigation" aria-label="DHL-navigatie">
 		<div class="dhl-container">
 			<a href="/dhl">Zendingen</a><a href="/dhl/capaciteit">Capaciteit</a><a href="/"
-				>Control Tower <span aria-hidden="true">↗</span></a
+				>Home <span aria-hidden="true">↗</span></a
 			>
 		</div>
 	</nav>
