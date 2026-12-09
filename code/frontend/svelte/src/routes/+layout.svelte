@@ -1,10 +1,16 @@
 <script lang="ts">
 	import './layout.css';
+	import { onMount } from 'svelte';
 	import NavBar from '#lib/components/NavBar.svelte';
+	import { cart } from '#lib/cart.svelte';
 	import { page } from '$app/state';
 	import type { LayoutProps } from './$types';
 
 	let { children }: LayoutProps = $props();
+
+	onMount(() => {
+		cart.hydrate();
+	});
 </script>
 
 <div class="flex min-h-screen flex-col bg-[var(--color-background)] text-[var(--color-ink)]">

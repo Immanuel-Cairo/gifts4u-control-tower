@@ -10,7 +10,7 @@
 		"prepare": "svelte-kit sync || echo ''",
 		"check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
 		"check:watch": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --watch",
-		"test": "node --test src/lib/nav.test.mjs src/lib/catalog.test.mjs",
+		"test": "node --test src/lib/nav.test.mjs src/lib/catalog.test.mjs src/lib/cart.test.mjs",
 		"lint": "prettier --check . && eslint .",
 		"format": "prettier --write ."
 	},
