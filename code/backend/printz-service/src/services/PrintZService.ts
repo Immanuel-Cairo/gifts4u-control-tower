@@ -1,4 +1,5 @@
 import {prisma} from '../lib/prisma.js';
+import {CreatePrintJobInput} from "../validation/schemas.js";
 
 export class PrintZService {
 
@@ -8,8 +9,13 @@ export class PrintZService {
         })
     }
 
-    async CreatePrintJob() {
-        //maak een nieuwe printjop voor een item
+    async create(data: CreatePrintJobInput) {
+        return prisma.printJob.create({
+            data: {
+                ...data,
+                statusHistory: {create: {status: 'RECEIVED', changedById: 'printz-medewerker-1'}}
+            }
+        })
     }
 
     async CreateShipment() {
