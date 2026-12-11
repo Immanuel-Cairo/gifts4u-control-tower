@@ -72,8 +72,67 @@ async function main() {
     },
   });
 
+  // Order 1003: een poster die meteen na ontvangst mislukt (bijv. onbruikbaar ontwerpbestand)
+  await prisma.printJob.create({
+    data: {
+      orderId: 'order-1003',
+      itemId: 'item-1003-1',
+      sku: 'POSTER-A3',
+      designUrl: 'https://example.com/designs/item-1003-1.png',
+      status: 'FAILED',
+      receivedAt: new Date('2026-11-18T08:15:00Z'),
+      statusHistory: {
+        create: [
+          { status: 'RECEIVED', changedAt: new Date('2026-11-18T08:15:00Z'), changedById: PRINTZ_USER_ID },
+          { status: 'FAILED', changedAt: new Date('2026-11-18T08:40:00Z'), changedById: PRINTZ_USER_ID },
+        ],
+      },
+    },
+  });
+
+  // Order 1004: een T-shirt dat tijdens het printen mislukt
+  await prisma.printJob.create({
+    data: {
+      orderId: 'order-1004',
+      itemId: 'item-1004-1',
+      sku: 'TSHIRT-WHITE-L',
+      designUrl: 'https://example.com/designs/item-1004-1.png',
+      status: 'FAILED',
+      receivedAt: new Date('2026-11-17T12:00:00Z'),
+      printingStartedAt: new Date('2026-11-18T09:00:00Z'),
+      statusHistory: {
+        create: [
+          { status: 'RECEIVED', changedAt: new Date('2026-11-17T12:00:00Z'), changedById: PRINTZ_USER_ID },
+          { status: 'PRINTING', changedAt: new Date('2026-11-18T09:00:00Z'), changedById: PRINTZ_USER_ID },
+          { status: 'FAILED', changedAt: new Date('2026-11-18T09:25:00Z'), changedById: PRINTZ_USER_ID },
+        ],
+      },
+    },
+  });
+
+  // Order 1005: een mok die wordt afgekeurd bij de kwaliteitscontrole
+  await prisma.printJob.create({
+    data: {
+      orderId: 'order-1005',
+      itemId: 'item-1005-1',
+      sku: 'MUG-BLACK-330',
+      designUrl: 'https://example.com/designs/item-1005-1.png',
+      status: 'FAILED',
+      receivedAt: new Date('2026-11-16T10:00:00Z'),
+      printingStartedAt: new Date('2026-11-17T08:30:00Z'),
+      statusHistory: {
+        create: [
+          { status: 'RECEIVED', changedAt: new Date('2026-11-16T10:00:00Z'), changedById: PRINTZ_USER_ID },
+          { status: 'PRINTING', changedAt: new Date('2026-11-17T08:30:00Z'), changedById: PRINTZ_USER_ID },
+          { status: 'QUALITY_CHECK', changedAt: new Date('2026-11-17T11:00:00Z'), changedById: PRINTZ_USER_ID },
+          { status: 'FAILED', changedAt: new Date('2026-11-17T11:20:00Z'), changedById: PRINTZ_USER_ID },
+        ],
+      },
+    },
+  });
+
   console.log('Database seeded successfully.');
-  console.log('Created 3 print jobs.');
+  console.log('Created 6 print jobs (3 failed).');
 }
 
 main()

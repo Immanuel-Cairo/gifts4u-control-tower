@@ -12,6 +12,15 @@ export interface PrintJobDTO {
 	readyAt: string | null;
 	createdAt: string;
 	updatedAt: string;
+
+	statusHistory: PrintJobStatusHistoryDTO[];
+}
+
+export interface PrintJobStatusHistoryDTO {
+	id: string;
+	status: PrintJobStatus;
+	changedAt: string;
+	changedById: string;
 }
 
 // Vorm van het antwoord van GET /printz.
