@@ -26,7 +26,7 @@ Werkpakket bij [#180](https://github.com/Immanuel-Cairo/gifts4u-control-tower/is
 | DHL / Transport | [Level 0](dfd/dhl.md) | [UCD](ucd/dhl.md) | [Proces](activity/dhl.md) | [Specificatie](use-cases/dhl.md) | [API-specificatie](api/dhl.md) | Team wijst toe |
 | Control Tower | [Level 0](dfd/control-tower.md) | [UCD](ucd/control-tower.md) | [Proces](activity/control-tower.md) | [Specificatie](use-cases/control-tower.md) | [API-specificatie](api/control-tower.md) | Team wijst toe |
 
-[Logisch ERD](erd/README.md) · [Componentdiagram](component/README.md) · [Stroomcatalogus](api/flows.md) · [API-status en voorbeelden](api/README.md) · [Werkende PoC](../../code/supply-chain-poc/README.md)
+[Logisch ERD](erd/README.md) · [Componentdiagram](component/README.md) · [Stroomcatalogus](api/flows.md) · [API-status en voorbeelden](api/README.md) · [Control Tower-service en Svelte-frontend](../../code/backend/control-tower-service/README.md)
 
 ## Bestaand werk en hergebruik
 

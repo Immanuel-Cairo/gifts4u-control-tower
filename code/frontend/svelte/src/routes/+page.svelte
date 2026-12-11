@@ -28,3 +28,5 @@
 		</a>
 	</div>
 </section>
+
+<a class="inline-block font-semibold underline" href="/control-tower">Open Control Tower</a>

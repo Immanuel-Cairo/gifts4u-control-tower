@@ -58,6 +58,4 @@ Klanttype B2B/B2C; één of meer regels met SKU en positief geheel aantal; goedg
 
 ## Implementatiegrens en open keuzes
 
-De [PoC](../../../code/supply-chain-poc/README.md) implementeert lokale validatie, duurzame order/outbox, HTTP-overdracht, idempotentie en een Control Tower-projectie. **Voorraad is een expliciete vaste teststub**, geen reserveringsservice. Ontwerpgoedkeuring, capaciteitsplanning, betaling, echte klantauthenticatie en compensatie zijn nog niet gerealiseerd. Een ingevoerde leverdatum in de demo is testdata, geen berekende echte leverbelofte. Criteria 3 en 7 zijn daarom nog niet als volledige magazijnintegratie behaald.
-
-Te reviewen: reservering/compensatie, autorisatie, prioriteitsbeleid en leverdatumberekening. Geen fictieve peer review of urenregistratie.
+De eerdere losse orderdemo is verwijderd. De bestaande webshop-service blijft verantwoordelijk voor webshopfunctionaliteit; de [Control Tower-service](../../../code/backend/control-tower-service/README.md) behoudt de ontvangende OrderReceived-route en idempotente orderprojectie. De oude vaste voorraadstub is geen bewijs van een magazijnintegratie. Ontwerpgoedkeuring, capaciteitsplanning, betaling, echte klantauthenticatie en compensatie zijn daarmee niet als afgerond aangetoond. Criteria 3 en 7 blijven onvolledig zonder de betreffende integraties.

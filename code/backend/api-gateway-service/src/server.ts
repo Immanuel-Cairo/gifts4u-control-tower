@@ -5,6 +5,7 @@ import cors from 'cors';
 import {printzProxy, PRINTZ_PATHS} from './routes/printz.js';
 import {authProxy, AUTH_PATHS} from './routes/auth.js';
 import {errorHandler} from './middleware/errorHandling.js';
+import {createControlTowerProxy} from './routes/control-tower.js';
 
 const PORT = process.env.PORT || 3000;
 const NODE_ENV = process.env.NODE_ENV || 'development';
@@ -28,6 +29,7 @@ app.get('/health', (_req, res) => {
 
 app.use(authProxy);
 app.use(printzProxy);
+app.use(createControlTowerProxy());
 
 app.use((_req, res) => {
     res.status(404).json({error: 'Not found'});

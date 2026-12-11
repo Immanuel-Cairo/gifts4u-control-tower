@@ -18,6 +18,7 @@ jobs:
           - printz-service
           - webshop-service
           - hongkong-service
+          - control-tower-service
           - warehouse-service
           - dhl-service
 
@@ -39,3 +40,35 @@ jobs:
       - run: npm run build
 
       - run: npm test
+
+  gateway:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: code/backend/api-gateway-service
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: npm run type-check
+      - run: npm test
+
+  frontend:
+    runs-on: ubuntu-latest
+    env:
+      GATEWAY_SERVICE_API_URL: http://127.0.0.1:3000
+    defaults:
+      run:
+        working-directory: code/frontend/svelte
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: npm run check
+      - run: npx prettier --check --end-of-line auto src/lib/DTO/controlTowerDTO.ts src/lib/components/SupplyChain.svelte src/lib/components/ControlTowerShell.svelte src/lib/server/api.ts src/routes/control-tower src/routes/import/+layout.svelte src/routes/+page.svelte src/routes/+layout.svelte
+      - run: npx eslint src/lib/DTO/controlTowerDTO.ts src/lib/components/SupplyChain.svelte src/lib/components/ControlTowerShell.svelte src/lib/server/api.ts src/routes/control-tower src/routes/import/+layout.svelte src/routes/+page.svelte src/routes/+layout.svelte
+      - run: npm run build
