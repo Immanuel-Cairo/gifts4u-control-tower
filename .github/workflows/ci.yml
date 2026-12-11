@@ -18,6 +18,7 @@ jobs:
           - printz-service
           - webshop-service
           - hongkong-service
+          - warehouse-service
           - dhl-service
 
     defaults:

@@ -7,6 +7,7 @@ Starter monorepo for a car auction platform, made up of independent microservice
 | Service | Port | Description |
 | --- | --- | --- |
 | [dhl-service](dhl-service/) | 4003 | DHL transport service foundation: healthcheck, own Prisma/SQLite database, migrations, Docker and tests. |
+| [warehouse-service](warehouse-service/) | 4004 | Warehouse service: healthcheck, own database, migrations, Docker, tests. |
 | [car-service](car-service/) | 4000 | Express + Prisma/SQLite API. Exposes `GET /cars`, listing cars from a `Car` table. See [car-service/README.md](car-service/README.md). |
 | [auth-service](auth-service/) | 4001 | JWT auth API — register/login/me. See [auth-service/README.md](auth-service/README.md). |
 | [api-gateway-service](api-gateway-service/) | 3000 | Proxies `/cars` to `car-service` and `/auth` to `auth-service`. See [api-gateway-service/README.md](api-gateway-service/README.md). |
