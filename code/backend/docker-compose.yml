@@ -7,6 +7,7 @@ services:
     environment:
       DATABASE_URL: file:/data/database.sqlite
       PORT: 4003
+      JWT_SECRET: ${JWT_SECRET:-dev-secret-change-in-production}
     volumes:
       - dhl-data:/data
     ports:
@@ -55,9 +56,11 @@ services:
       # Service names resolve on the compose network; localhost would point at the gateway container itself
       CAR_SERVICE_URL: http://car-service:4000
       AUTH_SERVICE_URL: http://auth-service:4001
+      DHL_SERVICE_URL: http://dhl-service:4003
     depends_on:
       - car-service
       - auth-service
+      - dhl-service
     ports:
       - "3000:3000"
 

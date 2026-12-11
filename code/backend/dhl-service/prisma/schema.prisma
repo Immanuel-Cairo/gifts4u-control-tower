@@ -31,3 +31,37 @@ model Shipment {
   @@index([orderReference])
   @@map("shipments")
 }
+
+// Explicit daily planning figures; ETA is not a pickup planning date.
+model CapacityPlan {
+  date        String   @id
+  planned     Int
+  available   Int
+  version     Int      @default(1)
+  updatedById String   @map("updated_by_id")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  @@map("capacity_plans")
+}
+
+// Immutable shortage snapshot plus durable outgoing message in one record.
+model CapacityException {
+  id            String    @id
+  date          String
+  planVersion   Int       @map("plan_version")
+  planned       Int
+  available     Int
+  shortage      Int
+  owner         String
+  nextAction    String    @map("next_action")
+  createdById   String    @map("created_by_id")
+  createdAt     DateTime  @default(now()) @map("created_at")
+  payload       String
+  deliveredAt   DateTime? @map("delivered_at")
+  attempts      Int       @default(0)
+  lastError     String?   @map("last_error")
+
+  @@unique([date, planVersion])
+  @@index([deliveredAt, createdAt])
+  @@map("capacity_exceptions")
+}
