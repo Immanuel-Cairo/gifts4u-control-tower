@@ -8,6 +8,11 @@
     "dev": "tsx watch src/server.ts",
     "build": "tsc",
     "start": "node dist/server.js",
+    "postinstall": "prisma generate",
+    "prisma:generate": "prisma generate",
+    "prisma:migrate": "node scripts/prepare-database.js && prisma migrate dev",
+    "prisma:deploy": "node scripts/prepare-database.js && prisma migrate deploy",
+    "prisma:studio": "prisma studio",
     "type-check": "tsc --noEmit",
     "lint": "eslint .",
     "test": "vitest run",
@@ -23,12 +28,18 @@
   "author": "GIFTS-4-U team",
   "license": "MIT",
   "dependencies": {
+    "@prisma/adapter-better-sqlite3": "^7.4.2",
+    "@prisma/client": "^7.0.0",
+    "better-sqlite3": "^12.11.1",
     "cors": "^2.8.5",
     "dotenv": "^16.3.1",
-    "express": "^4.18.2"
+    "express": "^4.18.2",
+    "prisma": "^7.0.0",
+    "zod": "^3.22.4"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "@types/better-sqlite3": "^7.6.13",
     "@types/cors": "^2.8.17",
     "@types/express": "^4.17.21",
     "@types/node": "^24.19.0",
@@ -42,5 +53,11 @@
   },
   "engines": {
     "node": ">=24 <25"
+  },
+  "allowScripts": {
+    "better-sqlite3@12.11.1": true,
+    "@prisma/engines@7.10.1": true,
+    "prisma@7.10.1": true,
+    "esbuild@0.28.2": true
   }
 }
