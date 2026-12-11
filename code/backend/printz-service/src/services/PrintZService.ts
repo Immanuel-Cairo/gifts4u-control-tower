@@ -3,7 +3,9 @@ import {prisma} from '../lib/prisma.js';
 export class PrintZService {
 
     async getPrintJobs() {
-        return prisma.printJob.findMany()
+        return prisma.printJob.findMany({
+            include: {statusHistory: {orderBy: {changedAt: 'asc'}}}
+        })
     }
 
     async CreatePrintJob() {

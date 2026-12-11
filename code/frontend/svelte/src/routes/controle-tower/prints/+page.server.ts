@@ -1,7 +1,7 @@
 import { api } from '#lib/server/api.ts';
 import { error } from '@sveltejs/kit';
 import type { PrintJobDTO } from '#lib/DTO/printJobsDTO.ts';
-import type { PageServerLoad } from '../../../.svelte-kit/types/src/routes/prints/$types';
+import type { PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async ({ fetch }) => {
 	const response = await api(fetch, '/printz').catch(() => null);
