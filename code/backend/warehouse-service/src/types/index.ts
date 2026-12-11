@@ -1,3 +1,3 @@
-export interface BlankProduct {
-//TODO type BlankProduct toevoegen(?)
-}
+// export interface BlankProduct {
+// //TODO type BlankProduct toevoegen(?)
+// }
