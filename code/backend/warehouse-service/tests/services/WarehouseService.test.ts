@@ -14,7 +14,7 @@ describe('PrintZService', () => {
   it('getPrintJobs returns an array', async () => {
     const service = new WarehouseService();
 
-    const blankProducts = await service.getAllBlankProducts();
+    const blankProducts = await service.getBlankProducts();
 
     expect(Array.isArray(blankProducts)).toBe(true);
   });
