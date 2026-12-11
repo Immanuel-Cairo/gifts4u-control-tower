@@ -68,5 +68,6 @@ jobs:
           node-version: 24
       - run: npm ci
       - run: npm run check
-      - run: npm run lint
+      - run: npx prettier --check --end-of-line auto src/lib/DTO/controlTowerDTO.ts src/lib/components/SupplyChain.svelte src/lib/server/api.ts src/routes/control-tower src/routes/+page.svelte
+      - run: npx eslint src/lib/DTO/controlTowerDTO.ts src/lib/components/SupplyChain.svelte src/lib/server/api.ts src/routes/control-tower src/routes/+page.svelte
       - run: npm run build

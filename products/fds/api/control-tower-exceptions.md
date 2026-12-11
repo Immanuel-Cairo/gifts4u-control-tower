@@ -50,7 +50,7 @@ De frontend staat in `code/frontend/svelte/src/routes/control-tower`. Svelte ont
 
 - Backend: twaalf HTTP-/SQLite-tests voor story-acceptatie, orderontvangst, transacties/rollback, duurzame herstart, dubbele/gelijktijdige verzoeken, onbekende orders, schema en toegang.
 - Gateway: twee HTTP-tests voor paden, headers, JSON-body en uitval.
-- Frontend: Svelte-typecheck, ESLint, Prettier en productiebuild. Op verzoek geen frontendtests voor deze story; de eerdere Playwright-tests zijn verwijderd.
+- Frontend: Svelte-typecheck, ESLint/Prettier op de storybestanden en productiebuild. Op verzoek geen frontendtests voor deze story; de eerdere Playwright-tests zijn verwijderd.
 - `npm run test:dhl -- <DHL-servicemap>` blijft beschikbaar als optionele aanvullende proef met de gebouwde DHL-service uit PR #217. De ontvanger-CI blijft onafhankelijk van die PR.
 
 De backend staat in `code/backend/control-tower-service` (Express/TypeScript, poort 4005), met behoud van het bestaande SQLite-opslagschema. De oude losse demo is verwijderd. De frontend staat uitsluitend in de Svelte-app, met een link vanaf Home. De gateway en Docker Compose zijn aangesloten; dit is geen productie-uitrol. Nieuwe partnerstatussen, beslissingen, klantberichten, een loginpagina en het oplossen van uitzonderingen zijn niet geïmplementeerd. Het scherm gebruikt een bestaande ADMIN-sessie; er worden geen credentials of fictieve orders aangemaakt.

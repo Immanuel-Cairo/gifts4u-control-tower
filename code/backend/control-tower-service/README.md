@@ -43,7 +43,7 @@ npm run type-check
 npm test
 ```
 
-De backendtests gebruiken echte HTTP-verzoeken en SQLite-transacties: statusbehoud, orderontvangst, validatie, rechten, deduplicatie, rollback en herstart. De gateway heeft aanvullende proxytests. De CI voert voor Svelte uitsluitend lint, typecheck en build uit. Er zijn voor deze story geen frontendtests of Playwright-dependencies.
+De backendtests gebruiken echte HTTP-verzoeken en SQLite-transacties: statusbehoud, orderontvangst, validatie, rechten, deduplicatie, rollback en herstart. De gateway heeft aanvullende proxytests. De CI voert voor Svelte uitsluitend lint op de storybestanden, typecheck en build uit. Er zijn voor deze story geen frontendtests of Playwright-dependencies.
 
 Optioneel, met een gebouwde checkout van DHL PR #217:
 

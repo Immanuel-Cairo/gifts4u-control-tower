@@ -59,4 +59,4 @@ You can preview the production build with `npm run preview`.
 
 De route `/control-tower` toont bevestigde orders en afzonderlijke open uitzonderingen met een verbonden supply chain. Start de [Control Tower-service](../../backend/control-tower-service/README.md) en API-gateway, stel `GATEWAY_SERVICE_API_URL` in en gebruik een bestaande ADMIN-sessie. Zonder geldige sessie verschijnt een toegangsmelding. Vernieuwen haalt actuele gegevens op; er wordt geen voortgang verzonnen.
 
-Voor deze story worden geen frontendtests toegevoegd. De CI controleert `npm run check`, `npm run lint` en `npm run build`. De ontvangende API en gateway hebben backendtests.
+Voor deze story worden geen frontendtests toegevoegd. De CI controleert `npm run check` en `npm run build`; de lintcommando's in `.github/workflows/ci.yml` controleren de storybestanden. De ontvangende API en gateway hebben backendtests.

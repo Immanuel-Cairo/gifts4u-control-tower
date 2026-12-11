@@ -4,6 +4,7 @@
 
 	let { data }: PageProps = $props();
 
+
 	const steps = [
 		{ status: 'RECEIVED', label: 'Ontvangen' },
 		{ status: 'PRINTING', label: 'Printen' },
@@ -33,15 +34,13 @@
 	function reachedAt(job: PrintJobDTO, status: PrintJobStatus): string | null {
 		return job.statusHistory.findLast((entry) => entry.status === status)?.changedAt ?? null;
 	}
-
+    
 	function failure(job: PrintJobDTO) {
 		const failedAt = reachedAt(job, 'FAILED');
 		const step = steps[currentStep(job)];
 		const stepStart = reachedAt(job, step.status);
 		const minutes =
-			failedAt && stepStart
-				? Math.round((Date.parse(failedAt) - Date.parse(stepStart)) / 60000)
-				: null;
+			failedAt && stepStart ? Math.round((Date.parse(failedAt) - Date.parse(stepStart)) / 60000) : null;
 		const changedBy = job.statusHistory.findLast((entry) => entry.status === 'FAILED')?.changedById;
 		return { step: step.label, failedAt, minutes, changedBy };
 	}
@@ -66,26 +65,18 @@
 	<div class="flex flex-wrap items-end justify-between gap-4">
 		<div>
 			<h1 class="text-2xl font-semibold">Printopdrachten</h1>
-			<p class="text-sm text-[var(--color-muted)]">
-				Overzicht van alle opdrachten bij Printz en hun status.
-			</p>
+			<p class="text-sm text-[var(--color-muted)]">Overzicht van alle opdrachten bij Printz en hun status.</p>
 		</div>
 		<div class="flex gap-2 text-sm">
-			<span class="rounded-full bg-[var(--color-soft)] px-3 py-1"
-				>{data.printJobs.length} opdrachten</span
-			>
+			<span class="rounded-full bg-[var(--color-soft)] px-3 py-1">{data.printJobs.length} opdrachten</span>
 			{#if failedCount > 0}
-				<span class="rounded-full bg-red-100 px-3 py-1 font-medium text-red-700"
-					>{failedCount} mislukt</span
-				>
+				<span class="rounded-full bg-red-100 px-3 py-1 font-medium text-red-700">{failedCount} mislukt</span>
 			{/if}
 		</div>
 	</div>
 
 	{#if data.printJobs.length === 0}
-		<p
-			class="rounded-[var(--radius)] border border-[var(--color-border)] bg-white p-6 text-center text-[var(--color-muted)]"
-		>
+		<p class="rounded-[var(--radius)] border border-[var(--color-border)] bg-white p-6 text-center text-[var(--color-muted)]">
 			Er zijn op dit moment geen printopdrachten.
 		</p>
 	{:else}
@@ -101,20 +92,15 @@
 					<div class="mb-5 flex flex-wrap items-start justify-between gap-2">
 						<div>
 							<p class="font-semibold">{job.sku}</p>
-							<p class="text-xs text-[var(--color-muted)]">
-								Order {job.orderId} · Item {job.itemId}
-							</p>
+							<p class="text-xs text-[var(--color-muted)]">Order {job.orderId} · Item {job.itemId}</p>
 						</div>
-						<p class="text-xs text-[var(--color-muted)]">
-							Laatst bijgewerkt: {formatDate(job.updatedAt)}
-						</p>
+						<p class="text-xs text-[var(--color-muted)]">Laatst bijgewerkt: {formatDate(job.updatedAt)}</p>
 					</div>
 
 					<!-- Statuslijn -->
 					<ol class="flex items-start">
 						{#each steps as step, i (step.status)}
-							{@const done =
-								i < current || (!failed && i === current && step.status === 'READY_TO_SHIP')}
+							{@const done = i < current || (!failed && i === current && step.status === 'READY_TO_SHIP')}
 							{@const active = i === current}
 							{@const error = failed && active}
 							{@const time = i <= current ? reachedAt(job, step.status) : null}
@@ -158,9 +144,7 @@
 
 					{#if failed}
 						{@const info = failure(job)}
-						<div
-							class="mt-5 rounded-[var(--radius-small)] border border-red-200 bg-red-50 p-3 text-sm text-red-800"
-						>
+						<div class="mt-5 rounded-[var(--radius-small)] border border-red-200 bg-red-50 p-3 text-sm text-red-800">
 							<p class="font-semibold">Mislukt tijdens {info.step.toLowerCase()}</p>
 							<p class="text-xs">
 								Op {formatDate(info.failedAt)}
@@ -176,11 +160,7 @@
 						</summary>
 						<ul class="mt-2 space-y-1">
 							{#each job.statusHistory as entry (entry.id)}
-								<li
-									class="flex justify-between gap-2 {entry.status === 'FAILED'
-										? 'font-semibold text-red-600'
-										: ''}"
-								>
+								<li class="flex justify-between gap-2 {entry.status === 'FAILED' ? 'font-semibold text-red-600' : ''}">
 									<span>{labels[entry.status]}</span>
 									<span class="text-right text-[var(--color-muted)]">
 										{formatDate(entry.changedAt)} · {entry.changedById}

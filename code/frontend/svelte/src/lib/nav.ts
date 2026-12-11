@@ -7,7 +7,7 @@ export const navLinks: readonly NavLink[] = [
 	{ href: '/', label: 'Home' },
 	{ href: '/assortiment', label: 'Assortiment' },
 	{ href: '/winkelwagen', label: 'Winkelwagen' },
-	{ href: '/controle-tower/prints', label: 'prints' }
+    { href: '/controle-tower/prints', label: 'prints' },
 ];
 
 /**
