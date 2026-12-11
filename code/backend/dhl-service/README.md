@@ -33,13 +33,21 @@ Het migratiescript maakt de bovenliggende map zo nodig aan. Gebruik `file:./rela
 
 Dit is een livenesscheck van het HTTP-proces, geen controle op beschikbare migraties of bereikbaarheid van ketenpartners. De app kan voor tests worden geïmporteerd zonder een poort te openen; `src/server.ts` verzorgt configuratie, databaseverbinding en het afsluiten van de service.
 
-De servicebasis bevat nog geen shipment-CRUD, frontend, echte externe DHL-integratie of events naar de Control Tower. Onbekende routes antwoorden met HTTP 404. De functionele stories #127–#136 blijven open; bevestigde ophaling en aflevering met bewijs moeten daarin worden geïmplementeerd voordat statuswijzigingen via een API worden aangeboden.
+Story [R21-US-01 / #127](https://github.com/Immanuel-Cairo/gifts4u-control-tower/issues/127) voegt een lees-API en het Svelte-scherm `/dhl` toe. Via de gateway zijn `GET /dhl/shipments?orderId=1001` en `GET /dhl/shipments/{shipmentId}` beschikbaar. De lijst vereist één exact ordernummer (maximaal 200 tekens); een onbekende order geeft een lege lijst. Het detail geeft 404 voor een onbekende zending en 400 voor een ongeldige UUID. Zie de [contractuitwerking](../../../products/fds/api/dhl.md#leesfunctionaliteit-r21-us-01--127).
+
+Beide routes vereisen een door de auth-service ondertekende, niet-verlopen HS256-token met `sub`, `exp` en rol `DHL`. Stel `JWT_SECRET` gelijk aan de auth-service in; zonder secret geeft de API 503 en blijft `/health` beschikbaar. Een ontbrekende/ongeldige sessie geeft 401, een andere rol 403. De rol komt uitsluitend uit de geverifieerde token. Een beheerder moet het DHL-account in de bestaande auth-service provisioneren; publieke registratie geeft geen DHL-rechten. Er is in deze story geen nieuw login- of accountbeheerscherm gebouwd.
+
+Het scherm gebruikt de bestaande `token`-sessiecookie en haalt de zendingen server-side via de gateway op. Stel bij de frontend `GATEWAY_SERVICE_API_URL` in en bij de gateway `DHL_SERVICE_URL` (standaard `http://localhost:4003`). Het toont bestemming, fase en ETA als schatting in Nederlandse tijd, inclusief lege resultaten en toegangs-/verbindingsfouten. Ontbrekende ETA blijft onbekend. API- en paginaresponses mogen niet worden gecachet.
+
+Er is nog geen schrijf-API, automatische seed, echte externe DHL-integratie of eventuitwisseling met de Control Tower. De leesfunctie gebruikt bestaande zendingen in de eigen database. Stories #129–#136 blijven afzonderlijk werk; ophaling en aflevering vereisen daar bewijs voordat statuswijzigingen worden aangeboden.
 
 ## Database
 
+Dagplanning is beschikbaar via `/dhl/capacity?date=YYYY-MM-DD` (GET/PUT) en het scherm `/dhl/capaciteit`. Zie [R23-US-01](../../../products/fds/api/dhl-capacity.md) voor de aanvullende invoeroperatie, versiecontrole en acceptatiecriteria. Voer na bijwerken `npm run prisma:deploy` uit. Dagtotalen zijn expliciete planning; er wordt geen afhaaldatum afgeleid uit de ETA.
+
 `Shipment` bevat een eigen UUID, orderreferentie, ontvanger en afleveradres, vervoersfase, optionele geschatte leverdatum en aanmaak-/wijzigingstijdstippen. Een zending begint in `PENDING_PICKUP`; `IN_TRANSIT` en `DELIVERED` zijn gereserveerd voor de latere transportflow. Een schatting verandert de fase niet. Er worden geen klantfoto's of ontwerpen opgeslagen. De orderreferentie is een externe verwijzing, geen foreign key naar de database van een andere service.
 
-Er is geen automatische seed of reset. De eerste migratie maakt de lege tabel en een index op de orderreferentie. De interne modelnamen zijn nog geen publiek API-contract; stem de functionele endpoints af op #185 en #190 bij implementatie.
+Er is geen automatische seed of reset. De eerste migratie maakt de lege tabel en een index op de orderreferentie. De leesprojectie vertaalt `id`, `orderReference`, `phase` en `estimatedDeliveryAt` naar `shipmentId`, `orderId`, `status` en `eta`. `PENDING_PICKUP` wordt `Planned`: dit is geen bewijs van Printz-verzendklaarheid. Het bestaande samengestelde adres blijft intact; ontbrekende trajectgegevens worden niet verzonnen.
 
 ## Verificatie
 
