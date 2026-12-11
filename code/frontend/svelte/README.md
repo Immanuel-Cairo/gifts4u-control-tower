@@ -1,5 +1,13 @@
 # sv
 
+## DHL-zendingen (R21-US-01 / #127)
+
+Kopieer `.env.example` naar `.env` en stel `GATEWAY_SERVICE_API_URL` in. Start de gateway en DHL-service, voer `npm ci` en `npm run dev` uit en open `/dhl`. Met de bestaande `token`-sessiecookie van een ingelogde DHL-gebruiker kun je een ordernummer opzoeken. De DHL-service controleert de token; een rolcookie geeft geen toegang. Zie de [DHL README](../../backend/dhl-service/README.md) voor provisioning en configuratie. Deze story voegt geen nieuw inlogscherm of demoaccounts toe.
+
+Het scherm toont alle bestaande zendingen voor het exacte ordernummer, inclusief bestemming, vervoersfase en ETA als schatting in Nederlandse tijd. Ontbrekende ETA, een onbekende order, verlopen sessie, verkeerde rol en verbindingsproblemen worden afzonderlijk getoond. De informatiehiërarchie volgt `products/prototype`; alleen DHL-routes hebben de gevraagde geel-rode DHL-uitstraling. De gedeelde DHL-layout houdt de fysieke keten en transportverbindingen steeds zichtbaar. De leesprojectie en ontwerpkeuzes staan in `products/fds/api/dhl.md`.
+
+Controleer met `npm run check` en `npm run build`; de lintcommando's in `.github/workflows/ci.yml` controleren de storybestanden. GitHub Actions voert deze controles eveneens uit. Voor de DHL-stories worden geen frontendtests of Playwright toegevoegd; backend- en gatewaytests blijven behouden. Alle frontendcode staat in de bestaande Svelte-app.
+
 Everything you need to build a Svelte project, powered by [`sv`](https://github.com/sveltejs/cli).
 
 ## Creating a project

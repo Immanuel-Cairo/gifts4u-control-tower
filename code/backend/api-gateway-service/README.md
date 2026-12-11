@@ -25,6 +25,8 @@ npm run dev
 
 The gateway will be available at <http://localhost:3000>.
 
+For DHL shipment lookup (R21-US-01 / #127), set `DHL_SERVICE_URL` (default `http://localhost:4003`). The gateway preserves `/dhl/shipments?orderId=...`, `/dhl/shipments/{shipmentId}` and the Authorization header. The DHL service validates the session and requires role `DHL`; an unavailable upstream returns a JSON 502. Run `npm run build` then `npm test` for the HTTP proxy tests. Compose configures the DHL upstream automatically.
+
 ### Build for Production
 
 ```bash

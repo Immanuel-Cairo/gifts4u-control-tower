@@ -28,3 +28,5 @@
 		</a>
 	</div>
 </section>
+
+<a class="inline-block font-semibold underline" href="/dhl">DHL-zendingen bekijken</a>
