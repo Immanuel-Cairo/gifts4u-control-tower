@@ -1,0 +1,31 @@
+generator client {
+  provider            = "prisma-client"
+  output              = "../src/generated/prisma"
+  moduleFormat        = "esm"
+  importFileExtension = "js"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+model ImportShipment {
+  lotId              String               @id @default(uuid()) @map("lot_id")
+  supplier           String
+  shipmentReference  String               @unique @map("shipment_reference")
+  createdAt          DateTime             @default(now()) @map("created_at")
+  lines              ImportShipmentLine[]
+
+  @@map("import_shipments")
+}
+
+model ImportShipmentLine {
+  id         String         @id @default(uuid())
+  lotId      String         @map("lot_id")
+  shipment   ImportShipment @relation(fields: [lotId], references: [lotId], onDelete: Cascade)
+  sku        String
+  quantity   Int
+
+  @@index([lotId])
+  @@map("import_shipment_lines")
+}
