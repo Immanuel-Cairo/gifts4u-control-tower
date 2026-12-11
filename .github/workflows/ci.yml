@@ -19,6 +19,7 @@ jobs:
           - webshop-service
           - hongkong-service
           - control-tower-service
+          - warehouse-service
           - dhl-service
 
     defaults:

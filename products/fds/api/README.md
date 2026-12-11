@@ -5,7 +5,7 @@ Concept voor review · #190 / #180. [Stroomcatalogus](flows.md) verbindt DFD-F-I
 | Organisatie | Contract | Status |
 | --- | --- | --- |
 | Webshop | [API-specificatie](webshop.md) | Losse demo verwijderd; realisatie volgt de webshop-service |
-| Import | [API-specificatie](import.md) | Ontwerp |
+| Import | [API-specificatie](import.md) | `POST /import/shipments` en `GET /import/shipments` werken lokaal voor R06-US-01; detail- en eventroutes blijven ontwerp |
 | Magazijn | [API-specificatie](warehouse.md) | Ontwerp; oude vaste voorraadstub verwijderd |
 | Printz | [API-specificatie v1 (referentie)](printz.md) | Vijf routes conform aangeleverde referentie; volledige uitvoering nog ontwerp |
 | DHL | [API-specificatie](dhl.md) | Ontwerp; geen echte DHL-verbinding |

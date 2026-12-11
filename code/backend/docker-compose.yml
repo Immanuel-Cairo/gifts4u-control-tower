@@ -26,6 +26,16 @@ services:
     ports:
       - "4003:4003"
 
+  warehouse-service:
+    build: ./warehouse-service
+    environment:
+      DATABASE_URL: file:/data/database.sqlite
+      PORT: 4004
+    volumes:
+      - dhl-data:/data
+    ports:
+      - "4004:4004"
+
   car-service:
     build: ./car-service
     environment:
