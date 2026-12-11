@@ -4,16 +4,12 @@ import { randomUUID } from 'node:crypto';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import jwt from 'jsonwebtoken';
 import { createControlTower } from '../dist/app.js';
 import { listen, close } from '../tests/http.mjs';
 
 const serviceKey = 'webshop-service-test-only-key',
   dhlKey = 'dhl-service-test-only-key-123',
-  printzKey = 'printz-service-test-only-key',
-  secret = 'admin-session-test-secret';
-const admin = () =>
-  jwt.sign({ sub: '42', role: 'ADMIN' }, secret, { expiresIn: '1h' });
+  printzKey = 'printz-service-test-only-key';
 function event(source = 'printz', orders = ['1001']) {
   const id = randomUUID();
   return {
@@ -61,7 +57,6 @@ async function setup(t, options = {}) {
   const ct = createControlTower({
     serviceKey,
     partnerKeys: { dhl: dhlKey, printz: printzKey },
-    jwtSecret: secret,
     ...options,
   });
   const url = await listen(ct.server);
@@ -81,10 +76,7 @@ async function setup(t, options = {}) {
         },
         body: JSON.stringify(body),
       }),
-    list: (token = admin()) =>
-      fetch(url + '/control-tower/exceptions?state=open', {
-        headers: { authorization: `Bearer ${token}` },
-      }),
+    list: () => fetch(url + '/control-tower/exceptions?state=open'),
   };
 }
 
@@ -96,9 +88,7 @@ test('R32-US-01: an exception for order 1001 leaves its Printing status and ever
   assert.equal(response.status, 201);
   assert.deepEqual(await response.json(), { id: e.eventId, duplicate: false });
   const orders = await (
-    await fetch(url + '/control-tower/orders', {
-      headers: { authorization: `Bearer ${admin()}` },
-    })
+    await fetch(url + '/control-tower/orders')
   ).json();
   assert.deepEqual(orders.orders, [original]);
   const responseList = await list();
@@ -155,8 +145,7 @@ test('persisted events survive a process reopen and retry with the same acknowle
       database,
       serviceKey,
       partnerKeys: { dhl: dhlKey },
-      jwtSecret: secret,
-    };
+      };
   const send = () =>
     fetch(url + '/control-tower/partner-events', {
       method: 'POST',
@@ -217,51 +206,19 @@ test('unknown linked orders reject the complete event without a partial projecti
   );
 });
 
-test('partner identity is required, cannot spoof another source, and cannot read the administrator API', async (t) => {
+test('partner identity is required and cannot spoof another source, while reading needs no account session', async (t) => {
   const { send, list } = await setup(t);
   assert.equal((await send(event('dhl', []), 'bad')).status, 401);
   assert.equal((await send(event('printz', []), dhlKey)).status, 403);
-  assert.equal((await list(dhlKey)).status, 401);
-  assert.equal(
-    (
-      await list(
-        jwt.sign({ sub: '2', role: 'DHL' }, secret, { expiresIn: '1h' }),
-      )
-    ).status,
-    403,
-  );
-  assert.equal(
-    (
-      await list(
-        jwt.sign({ sub: '2', role: 'ADMIN' }, secret, { expiresIn: -1 }),
-      )
-    ).status,
-    401,
-  );
-  assert.equal(
-    (await list(jwt.sign({ sub: '2', role: 'ADMIN' }, secret))).status,
-    401,
-  );
-  assert.equal(
-    (
-      await list(
-        jwt.sign({ sub: '2', role: 'ADMIN' }, secret, {
-          expiresIn: '1h',
-          algorithm: 'HS384',
-        }),
-      )
-    ).status,
-    401,
-  );
+  assert.equal((await list()).status, 200);
 });
 
 test('missing configuration fails closed, and the existing webshop flow remains available', async (t) => {
   const { send, list, url } = await setup(t, {
     partnerKeys: {},
-    jwtSecret: undefined,
   });
   assert.equal((await send(event('dhl', []))).status, 503);
-  assert.equal((await list()).status, 503);
+  assert.equal((await list()).status, 200);
   assert.equal((await fetch(url + '/health')).status, 200);
 });
 
@@ -287,7 +244,7 @@ test('invalid event fields and unsupported status changes are rejected without w
   );
 });
 
-test('body limits, content type, malformed JSON, filters and session cookies are checked', async (t) => {
+test('body limits, content type, malformed JSON and filters are checked', async (t) => {
   const { url } = await setup(t);
   const headers = {
     authorization: `Bearer ${dhlKey}`,
@@ -313,17 +270,13 @@ test('body limits, content type, malformed JSON, filters and session cookies are
   );
   assert.equal(
     (
-      await fetch(url + '/control-tower/exceptions?state=closed', {
-        headers: { authorization: `Bearer ${admin()}` },
-      })
+      await fetch(url + '/control-tower/exceptions?state=closed')
     ).status,
     400,
   );
   assert.equal(
     (
-      await fetch(url + '/control-tower/exceptions', {
-        headers: { cookie: `token=${admin()}` },
-      })
+      await fetch(url + '/control-tower/exceptions')
     ).status,
     200,
   );

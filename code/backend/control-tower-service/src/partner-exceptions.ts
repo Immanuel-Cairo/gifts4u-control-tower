@@ -1,7 +1,6 @@
 import type { IncomingMessage } from 'node:http';
 import type { DatabaseSync } from 'node:sqlite';
 import { timingSafeEqual } from 'node:crypto';
-import jwt from 'jsonwebtoken';
 import {
   canonical,
   fail,
@@ -38,45 +37,6 @@ export function partnerIdentity(
       'Ongeldige of niet-unieke partneridentiteit.',
     );
   return identities[0][0];
-}
-
-export function requireAdministrator(req: IncomingMessage, secret?: string) {
-  if (!secret)
-    throw new HttpError(
-      503,
-      'NOT_CONFIGURED',
-      'Beheerderstoegang is nog niet geconfigureerd.',
-    );
-  const cookie = req.headers.cookie
-    ?.split(';')
-    .map((part) => part.trim())
-    .find((part) => part.startsWith('token='))
-    ?.slice(6);
-  const token = req.headers.authorization?.startsWith('Bearer ')
-    ? req.headers.authorization.slice(7)
-    : cookie;
-  let claims;
-  try {
-    claims = jwt.verify(token ?? '', secret, { algorithms: ['HS256'] });
-    if (
-      typeof claims === 'string' ||
-      !claims.sub ||
-      typeof claims.exp !== 'number'
-    )
-      throw new Error('Invalid claims');
-  } catch {
-    throw new HttpError(
-      401,
-      'UNAUTHORIZED',
-      'Meld je aan met een geldige beheerderssessie.',
-    );
-  }
-  if (claims.role !== 'ADMIN')
-    throw new HttpError(
-      403,
-      'FORBIDDEN',
-      'Je account heeft geen toegang tot Control Tower-uitzonderingen.',
-    );
 }
 
 export function exceptionEvent(

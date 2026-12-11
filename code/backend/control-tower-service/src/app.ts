@@ -2,14 +2,13 @@ import express, { type ErrorRequestHandler } from 'express';
 import { createServer } from 'node:http';
 import { timingSafeEqual } from 'node:crypto';
 import { createStore } from './store.js';
-import { partnerIdentity, requireAdministrator } from './partner-exceptions.js';
+import { partnerIdentity } from './partner-exceptions.js';
 import { HttpError } from './validation.js';
 
 export interface ControlTowerOptions {
   database?: string;
   serviceKey?: string;
   partnerKeys?: Record<string, string>;
-  jwtSecret?: string;
   clock?: () => string;
 }
 
@@ -17,7 +16,6 @@ export function createControlTower({
   database,
   serviceKey,
   partnerKeys = {},
-  jwtSecret,
   clock,
 }: ControlTowerOptions = {}) {
   const store = createStore(database, clock);
@@ -33,12 +31,10 @@ export function createControlTower({
   app.get('/health', (_req, res) => {
     res.json({ status: 'ok', service: 'control-tower-service' });
   });
-  app.get('/control-tower/orders', (req, res) => {
-    requireAdministrator(req, jwtSecret);
+  app.get('/control-tower/orders', (_req, res) => {
     res.json({ orders: store.orders() });
   });
   app.get('/control-tower/exceptions', (req, res) => {
-    requireAdministrator(req, jwtSecret);
     const query = new URL(req.originalUrl, 'http://localhost').searchParams;
     if (
       [...query.keys()].some((key) => key !== 'state') ||

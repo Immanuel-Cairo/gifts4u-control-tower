@@ -57,7 +57,7 @@ You can preview the production build with `npm run preview`.
 
 ## Control Tower (R32-US-01)
 
-De route `/control-tower` toont bevestigde orders en afzonderlijke open uitzonderingen met een verbonden supply chain. Start de [Control Tower-service](../../backend/control-tower-service/README.md) en API-gateway, stel `GATEWAY_SERVICE_API_URL` in en gebruik een bestaande ADMIN-sessie. Zonder geldige sessie verschijnt een toegangsmelding. Vernieuwen haalt actuele gegevens op; er wordt geen voortgang verzonnen.
+De route `/control-tower` toont bevestigde orders en afzonderlijke open uitzonderingen met een verbonden supply chain. Start de [Control Tower-service](../../backend/control-tower-service/README.md) en API-gateway, stel `GATEWAY_SERVICE_API_URL` in en open de pagina; er is voorlopig geen aanmelding nodig. De importpagina (`/import`) gebruikt dezelfde Control Tower-navigatie. Vernieuwen haalt actuele gegevens op; er wordt geen voortgang verzonnen.
 
 De Control Tower heeft een eigen routelayout volgens `products/prototype`: donkere zijbalk, limoen/paarse accenten, overzichtscijfers en een ordertabel. De keten loopt op desktop horizontaal en op mobiel verticaal. Cijfers worden uitsluitend uit ontvangen gegevens afgeleid; bij ontbrekende toegang of uitval staat er een streepje. De overige routes, waaronder Import, behouden hun bestaande layout.
 

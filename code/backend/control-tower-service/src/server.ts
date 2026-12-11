@@ -14,7 +14,6 @@ const controlTower = createControlTower({
     dhl: process.env.DHL_SERVICE_TOKEN || '',
     printz: process.env.PRINTZ_SERVICE_TOKEN || '',
   },
-  jwtSecret: process.env.JWT_SECRET,
 });
 const port = Number(process.env.PORT || 4005);
 controlTower.server.listen(port, () =>

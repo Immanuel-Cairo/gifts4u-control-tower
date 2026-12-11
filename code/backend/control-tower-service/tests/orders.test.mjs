@@ -1,14 +1,12 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
-import jwt from 'jsonwebtoken';
 import { createControlTower } from '../dist/app.js';
 import { listen, close } from './http.mjs';
 
-test('webshop order intake retains facts, deduplicates and requires separate write/read identities', async (t) => {
+test('webshop order intake retains facts, deduplicates and is readable without an account session', async (t) => {
   const serviceKey = 'webshop-test-key-at-least-24-characters';
-  const jwtSecret = 'test-only-admin-secret';
-  const ct = createControlTower({ serviceKey, jwtSecret });
+  const ct = createControlTower({ serviceKey });
   const url = await listen(ct.server);
   t.after(async () => {
     await close(ct.server);
@@ -42,21 +40,7 @@ test('webshop order intake retains facts, deduplicates and requires separate wri
     409,
   );
   assert.equal((await send({ ...event, eventId: randomUUID() })).status, 409);
-  assert.equal((await fetch(url + '/control-tower/orders')).status, 401);
-  assert.equal(
-    (
-      await fetch(url + '/control-tower/orders', {
-        headers: { authorization: `Bearer ${serviceKey}` },
-      })
-    ).status,
-    401,
-  );
-  const token = jwt.sign({ sub: '42', role: 'ADMIN' }, jwtSecret, {
-    expiresIn: '1h',
-  });
-  const response = await fetch(url + '/control-tower/orders', {
-    headers: { authorization: `Bearer ${token}` },
-  });
+  const response = await fetch(url + '/control-tower/orders');
   assert.equal(response.status, 200);
   const { orders } = await response.json();
   assert.equal(orders.length, 1);

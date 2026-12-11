@@ -7,13 +7,18 @@
 	import type { LayoutProps } from './$types';
 
 	let { children }: LayoutProps = $props();
+	const towerRoute = $derived(
+		['/control-tower', '/import'].some(
+			(path) => page.url.pathname === path || page.url.pathname.startsWith(`${path}/`)
+		)
+	);
 
 	onMount(() => {
 		cart.hydrate();
 	});
 </script>
 
-{#if page.url.pathname === '/control-tower' || page.url.pathname.startsWith('/control-tower/')}
+{#if towerRoute}
 	{@render children()}
 {:else}
 	<div class="flex min-h-screen flex-col bg-[var(--color-background)] text-[var(--color-ink)]">

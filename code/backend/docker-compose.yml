@@ -7,7 +7,6 @@ services:
     environment:
       PORT: 4005
       DATABASE_PATH: /data/control-tower.sqlite
-      JWT_SECRET: ${JWT_SECRET:-dev-secret-change-in-production}
       WEBSHOP_SERVICE_TOKEN: ${WEBSHOP_SERVICE_TOKEN:-}
       DHL_SERVICE_TOKEN: ${DHL_SERVICE_TOKEN:-}
       PRINTZ_SERVICE_TOKEN: ${PRINTZ_SERVICE_TOKEN:-}
