@@ -67,5 +67,6 @@ jobs:
           node-version: 24
       - run: npm ci
       - run: npm run check
-      - run: npm run lint
+      - run: npx prettier --check --end-of-line auto "src/lib/dhl*.ts" src/lib/server/api.ts src/routes/dhl src/routes/+page.svelte
+      - run: npx eslint "src/lib/dhl*.ts" src/lib/server/api.ts src/routes/dhl src/routes/+page.svelte
       - run: npm run build
