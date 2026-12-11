@@ -7,8 +7,6 @@ const adapter = new PrismaBetterSqlite3({
 });
 const prisma = new PrismaClient({ adapter });
 
-const WAREHOUSE_USER_ID = 'magazijn-medewerker-1';
-
 async function main() {
     console.log('Starting database seed...');
 
