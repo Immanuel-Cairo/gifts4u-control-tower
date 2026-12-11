@@ -1,6 +1,12 @@
 <script lang="ts">
 	import { invalidate } from '$app/navigation';
 	import SupplyChain from '#lib/components/SupplyChain.svelte';
+	import OrderProgress, {
+		currentStage,
+		progress,
+		type ProgressState
+	} from '#lib/components/OrderProgress.svelte';
+	import type { ControlTowerOrder } from '#lib/DTO/controlTowerDTO.js';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -18,6 +24,20 @@
 		});
 	const exceptionsFor = (orderId: string) =>
 		data.exceptions.filter((exception) => exception.affectedOrderIds.includes(orderId));
+	function orderProgress(order: ControlTowerOrder) {
+		const delayed = order.eta !== null && order.eta.slice(0, 10) > order.data.promisedDeliveryDate;
+		const state: ProgressState = exceptionsFor(order.orderId).length
+			? 'problem'
+			: delayed
+				? 'delayed'
+				: 'ok';
+		return progress(currentStage(order.status), state);
+	}
+	const examples = [
+		{ label: 'Op schema: bij Printz', states: progress(2, 'ok') },
+		{ label: 'Vertraagd: ETA na leverbelofte, in magazijn', states: progress(1, 'delayed') },
+		{ label: 'Probleem: open uitzondering bij Printz', states: progress(2, 'problem') }
+	];
 	async function refresh() {
 		refreshing = true;
 		refreshError = '';
@@ -113,12 +133,30 @@
 
 	<section id="orders" aria-labelledby="orders-heading">
 		<h2 id="orders-heading">Orders</h2>
+		<div class="legend">
+			<p>
+				Voortgang in vier stappen: aangemaakt, magazijn, Printz, klant.
+				<span class="key done">groen</span> doorgegeven of op schema,
+				<span class="key delayed">oranje</span> vertraagd, <span class="key problem">rood</span>
+				probleem,
+				<span class="key open">grijs</span> nog niet bereikt.
+			</p>
+			<figure aria-labelledby="example-caption">
+				<figcaption id="example-caption">Voorbeeld (geen echte orders)</figcaption>
+				<ul>
+					{#each examples as example (example.label)}
+						<li><OrderProgress states={example.states} /><span>{example.label}</span></li>
+					{/each}
+				</ul>
+			</figure>
+		</div>
 		<div class="table-scroll">
 			<table>
 				<thead>
 					<tr>
 						<th scope="col">Order</th>
 						<th scope="col">Klanttype</th>
+						<th scope="col">Voortgang</th>
 						<th scope="col">Bevestigde status</th>
 						<th scope="col">Leverbelofte</th>
 						<th scope="col">ETA (schatting)</th>
@@ -127,12 +165,13 @@
 				</thead>
 				<tbody>
 					{#if data.error}
-						<tr><td colspan="6" class="empty">Geen gegevens beschikbaar.</td></tr>
+						<tr><td colspan="7" class="empty">Geen gegevens beschikbaar.</td></tr>
 					{:else}
 						{#each data.orders as order (order.orderId)}
 							<tr>
 								<td class="order-id">{order.orderId}</td>
 								<td>{order.data.customerType}</td>
+								<td><OrderProgress states={orderProgress(order)} /></td>
 								<td>
 									{order.status}
 									<small>{order.source} · {dateTime(order.occurredAt)}</small>
@@ -149,7 +188,7 @@
 								</td>
 							</tr>
 						{:else}
-							<tr><td colspan="6" class="empty">Nog geen orders ontvangen.</td></tr>
+							<tr><td colspan="7" class="empty">Nog geen orders ontvangen.</td></tr>
 						{/each}
 					{/if}
 				</tbody>
@@ -289,6 +328,65 @@
 		padding: 20px 12px;
 		text-align: center;
 		color: var(--color-muted);
+	}
+	.legend {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 12px 32px;
+		margin-top: 8px;
+		font-size: 13px;
+		color: var(--color-muted);
+	}
+	.legend p {
+		max-width: 420px;
+		margin: 0;
+		line-height: 1.6;
+	}
+	.key {
+		font-weight: 700;
+	}
+	.key::before {
+		content: '';
+		display: inline-block;
+		width: 10px;
+		height: 10px;
+		margin-right: 4px;
+		border-radius: 2px;
+		vertical-align: -1px;
+		background: #dadce0;
+	}
+	.key.done::before {
+		background: #1e8e3e;
+	}
+	.key.delayed::before {
+		background: #e37400;
+	}
+	.key.problem::before {
+		background: #d93025;
+	}
+	figure {
+		margin: 0;
+		padding: 10px 14px;
+		border: 1px dashed #b8bcc2;
+		border-radius: var(--radius);
+		background: white;
+	}
+	figcaption {
+		margin-bottom: 6px;
+		font-weight: 700;
+		color: var(--color-ink);
+	}
+	figure ul {
+		display: grid;
+		gap: 6px;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+	figure li {
+		display: flex;
+		align-items: center;
+		gap: 12px;
 	}
 	@media (max-width: 600px) {
 		.page {
