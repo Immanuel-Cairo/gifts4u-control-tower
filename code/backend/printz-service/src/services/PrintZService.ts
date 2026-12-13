@@ -1,15 +1,42 @@
 import {prisma} from '../lib/prisma.js';
 
+export type CreatePrintJobInput = {
+    orderId: string;
+    itemId: string;
+    sku: string;
+    designUrl: string;
+};
+
+const withStatusHistory = {
+    include: {statusHistory: {orderBy: {changedAt: 'asc' as const}}},
+};
+
 export class PrintZService {
 
     async getPrintJobs() {
-        return prisma.printJob.findMany({
-            include: {statusHistory: {orderBy: {changedAt: 'asc'}}}
-        })
+        return prisma.printJob.findMany(withStatusHistory)
     }
 
-    async CreatePrintJob() {
-        //maak een nieuwe printjop voor een item
+    /**
+     * Maakt een printopdracht aan voor één orderregel. Idempotent op `itemId`:
+     * een herhaald verzoek voor hetzelfde item levert de bestaande opdracht op.
+     */
+    async createPrintJob(input: CreatePrintJobInput) {
+        const existing = await prisma.printJob.findUnique({
+            where: {itemId: input.itemId},
+            ...withStatusHistory,
+        });
+        if (existing) return existing;
+
+        return prisma.printJob.create({
+            data: {
+                ...input,
+                statusHistory: {
+                    create: [{status: 'RECEIVED', changedById: 'webshop-service'}],
+                },
+            },
+            ...withStatusHistory,
+        });
     }
 
     async CreateShipment() {

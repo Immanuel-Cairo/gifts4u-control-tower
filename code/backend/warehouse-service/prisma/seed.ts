@@ -7,6 +7,19 @@ const adapter = new PrismaBetterSqlite3({
 });
 const prisma = new PrismaClient({ adapter });
 
+/**
+ * Demo-voorraad die de webshop-catalogus volgt (SKU = `<code> <maat> <kleur>`).
+ * Dekbedovertrekken (code 05) staan bewust op 0 om een tekort te kunnen tonen.
+ */
+const CATALOG = [
+    {code: '01', name: 'Knuffelbeer', sizes: ['S', 'M', 'L'], colors: ['B', 'W']},
+    {code: '02', name: 'Fotomok', sizes: ['M', 'L'], colors: ['W', 'Z']},
+    {code: '03', name: 'T-shirt', sizes: ['S', 'M', 'L'], colors: ['W', 'P', 'Z']},
+    {code: '04', name: 'Sierkussen', sizes: ['M', 'L'], colors: ['W', 'P']},
+    {code: '05', name: 'Dekbedovertrek', sizes: ['M', 'L'], colors: ['W']},
+    {code: '06', name: 'Telefoonhoesje', sizes: ['S', 'M', 'L'], colors: ['Z', 'W', 'P']},
+] as const;
+
 async function main() {
     console.log('Starting database seed...');
 
@@ -23,8 +36,27 @@ async function main() {
         },
     });
 
+    let created = 1;
+    for (const product of CATALOG) {
+        for (const size of product.sizes) {
+            for (const color of product.colors) {
+                const outOfStock = product.code === '05';
+                await prisma.blankProduct.create({
+                    data: {
+                        sku: `${product.code} ${size} ${color}`,
+                        name: product.name,
+                        price: 10,
+                        stockQuantity: outOfStock ? 0 : 100,
+                        status: outOfStock ? 'OUT_OF_STOCK' : 'AVAILABLE',
+                    },
+                });
+                created++;
+            }
+        }
+    }
+
     console.log('Database seeded successfully.');
-    console.log('Created 1 blank product.');
+    console.log(`Created ${created} blank products.`);
 }
 
 main()
