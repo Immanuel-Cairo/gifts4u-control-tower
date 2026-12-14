@@ -129,11 +129,6 @@
 			</div>
 		</div>
 
-		<p class="text-sm text-[var(--color-muted)]">
-			Bij het plaatsen van de bestelling checken we eerst de voorraad bij het magazijn. Alleen
-			regels met voldoende voorraad gaan daarna als printverzoek naar Printz.
-		</p>
-
 		{#if checkoutError}
 			<p class="rounded-[var(--radius)] border border-red-200 bg-red-50 p-4 text-sm text-red-800">
 				{checkoutError}
@@ -170,12 +165,6 @@
 											: 'Niet op voorraad'}
 								</span>
 							</div>
-							<p class="mt-1 text-sm text-[var(--color-muted)]">{line.message}</p>
-							{#if line.printJobId}
-								<p class="mt-1 font-mono text-xs text-[var(--color-muted)]">
-									Printopdracht: {line.printJobId}
-								</p>
-							{/if}
 						</li>
 					{/each}
 				</ul>

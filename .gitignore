@@ -51,3 +51,7 @@ Temporary Items
 /code/frontend/svelte/static/robots.txt
 /code/frontend/svelte/.npmrc
 /code/frontend/svelte/.prettierignore
+/code/backend/warehouse-service/prisma/migrations/20261214074812_v1/migration.sql
+/code/backend/webshop-service/prisma/migrations/20261214074511_v1/migration.sql
+/code/backend/warehouse-service/prisma/migrations/migration_lock.toml
+/code/backend/webshop-service/prisma/migrations/migration_lock.toml

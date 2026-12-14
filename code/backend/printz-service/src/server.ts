@@ -13,6 +13,8 @@ const NODE_ENV = process.env.NODE_ENV || 'development';
 const app = express();
 
 app.use(express.json());
+// Voor het statusformulier op de overzichtspagina (application/x-www-form-urlencoded).
+app.use(express.urlencoded({extended: false}));
 app.use(cors());
 app.use(requestLogger);
 
