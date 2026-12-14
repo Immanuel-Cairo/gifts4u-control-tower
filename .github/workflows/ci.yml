@@ -65,5 +65,5 @@ jobs:
           node-version: 24
       - run: npm ci
       - run: npm run check
-      - run: npx eslint src/routes/+layout.svelte src/routes/+page.svelte src/routes/dhl src/lib/DTO/transportDTO.ts src/lib/server/transports.ts
+      - run: npx eslint src/routes/+layout.svelte src/routes/+page.svelte src/routes/dhl src/lib/DTO/transportDTO.ts src/lib/server/transports.ts src/routes/controle-tower/orders
       - run: npm run build

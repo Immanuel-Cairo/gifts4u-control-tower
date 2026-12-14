@@ -2,7 +2,7 @@ import { execFileSync } from 'node:child_process';
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
-import { afterAll, beforeAll, expect, it } from 'vitest';
+import { afterAll, beforeAll, expect, it, vi } from 'vitest';
 import { createPrismaClient } from '../src/lib/prisma.js';
 
 import { TransportService } from '../src/services/TransportService.js';
@@ -110,5 +110,34 @@ it('rejects empty names and keeps import separate from webshop lines', async () 
     expect(await client.transportChange.count({ where: { transportId: row.id } })).toBe(0);
   } finally {
     server.close();
+  }
+});
+
+it('keeps customer tracking and history visible when Printz goes offline', async () => {
+  const service = new TransportService(client);
+  const job = {
+    orderId: 'WEB-CT',
+    itemId: 'CT-1',
+    sku: '02 M W',
+    status: 'READY_TO_SHIP',
+  };
+  const source = vi.fn(async (url: string) =>
+    Response.json({ data: url.includes('/printz?') ? [job] : [] }),
+  );
+  vi.stubGlobal('fetch', source);
+  try {
+    const first = await service.overview();
+    const row = first.data.find((item) => item.orderId === job.orderId && item.leg === 'CUSTOMER')!;
+    await service.change(row.id, row.version, 'RECEIVED', 'Noor');
+    source.mockRejectedValueOnce(new Error('Printz unavailable'));
+    const snapshot = await service.overview();
+    expect(snapshot.meta.unavailable).toEqual(['Printz']);
+    expect(snapshot.data.find((item) => item.id === row.id)).toMatchObject({
+      trackingNumber: row.trackingNumber,
+      status: 'RECEIVED',
+      history: [{ changedBy: 'Noor', status: 'RECEIVED' }],
+    });
+  } finally {
+    vi.unstubAllGlobals();
   }
 });
