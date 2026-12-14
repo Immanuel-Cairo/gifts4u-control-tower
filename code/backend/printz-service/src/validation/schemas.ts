@@ -13,5 +13,11 @@ export const updateStatusSchema = z.object({
     }),
 });
 
+// Filter op de overzichtspagina (?filter=...). Ontbreekt het of is het onbekend, dan 'bezig'.
+export const printJobsFilterSchema = z.object({
+    filter: z.enum(['bezig', 'afgerond']).catch('bezig'),
+});
+
 export type CreatePrintJobInput = z.infer<typeof createPrintJobSchema>;
 export type UpdateStatusInput = z.infer<typeof updateStatusSchema>;
+export type PrintJobsFilter = z.infer<typeof printJobsFilterSchema>['filter'];

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { page } from '$app/state';
 	import type { PageProps } from './$types';
 	import type { PrintJobDTO, PrintJobStatus } from '#lib/DTO/printJobsDTO.ts';
 
@@ -28,10 +29,35 @@
 		)
 	);
 
+	type Filter = 'alle' | 'mislukt' | 'bezig' | 'afgerond';
+
+	const filters: { value: Filter; label: string }[] = [
+		{ value: 'alle', label: 'Alle' },
+		{ value: 'mislukt', label: 'Mislukt' },
+		{ value: 'bezig', label: 'Bezig' },
+		{ value: 'afgerond', label: 'Afgerond' }
+	];
+
+	// In welke filtergroep een opdracht valt: mislukt, verzendklaar (afgerond) of alles daartussen (bezig).
+	function groupOf(job: PrintJobDTO): Filter {
+		if (job.status === 'FAILED') return 'mislukt';
+		if (job.status === 'READY_TO_SHIP') return 'afgerond';
+		return 'bezig';
+	}
+
+	// Het filter staat in de URL (?filter=mislukt), zodat je een gefilterde lijst kunt delen.
+	let filter = $derived.by((): Filter => {
+		const value = page.url.searchParams.get('filter');
+		return filters.some((option) => option.value === value) ? (value as Filter) : 'alle';
+	});
+
+	let visibleJobs = $derived(filter === 'alle' ? jobs : jobs.filter((job) => groupOf(job) === filter));
+
 	let counts = $derived({
-		failed: data.printJobs.filter((job) => job.status === 'FAILED').length,
-		ready: data.printJobs.filter((job) => job.status === 'READY_TO_SHIP').length,
-		busy: data.printJobs.filter((job) => job.status !== 'FAILED' && job.status !== 'READY_TO_SHIP').length
+		alle: data.printJobs.length,
+		mislukt: data.printJobs.filter((job) => groupOf(job) === 'mislukt').length,
+		bezig: data.printJobs.filter((job) => groupOf(job) === 'bezig').length,
+		afgerond: data.printJobs.filter((job) => groupOf(job) === 'afgerond').length
 	});
 
 	// Index van de huidige stap. Bij FAILED is dat de laatste stap voor de fout in de geschiedenis.
@@ -76,19 +102,29 @@
 <section>
 	<header class="mb-6 border-b border-[var(--color-border)] pb-4">
 		<h1 class="text-2xl">Printopdrachten</h1>
-		<p class="mt-1 text-sm text-[var(--color-muted)]">
-			{data.printJobs.length} totaal · {counts.busy} in behandeling · {counts.ready} verzendklaar
-			{#if counts.failed > 0}
-				· <span class="font-semibold text-red-700">{counts.failed} mislukt</span>
-			{/if}
-		</p>
+		<nav aria-label="Filter printopdrachten" class="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-sm">
+			{#each filters as option (option.value)}
+				<a
+					href={option.value === 'alle' ? '?' : `?filter=${option.value}`}
+					aria-current={filter === option.value ? 'page' : undefined}
+					class="border-b-2 border-transparent pb-1 text-[var(--color-muted)] hover:text-[var(--color-ink)] aria-[current=page]:border-[var(--color-ink)] aria-[current=page]:font-semibold aria-[current=page]:text-[var(--color-ink)]"
+				>
+					{option.label}
+					<span class={option.value === 'mislukt' && counts.mislukt > 0 ? 'text-red-700' : ''}>
+						({counts[option.value]})
+					</span>
+				</a>
+			{/each}
+		</nav>
 	</header>
 
-	{#if jobs.length === 0}
-		<p class="py-10 text-center text-sm text-[var(--color-muted)]">Er zijn op dit moment geen printopdrachten.</p>
+	{#if visibleJobs.length === 0}
+		<p class="py-10 text-center text-sm text-[var(--color-muted)]">
+			{filter === 'alle' ? 'Er zijn op dit moment geen printopdrachten.' : 'Geen printopdrachten in deze categorie.'}
+		</p>
 	{:else}
 		<ul class="space-y-3">
-			{#each jobs as job (job.id)}
+			{#each visibleJobs as job (job.id)}
 				{@const failed = job.status === 'FAILED'}
 				{@const current = currentStep(job)}
 				<li class="rounded-[var(--radius-small)] border border-[var(--color-border)] px-4 py-4 {failed ? 'border-l-4 border-l-red-600 bg-red-50' : 'bg-white'}">

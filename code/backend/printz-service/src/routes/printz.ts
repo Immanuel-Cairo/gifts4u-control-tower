@@ -2,7 +2,7 @@ import {Router} from 'express';
 import {printZService} from '../services/index.js';
 import {asyncHandler} from '../middleware/errorHandling.js';
 import {renderPrintJobsPage} from '../views/printJobsPage.js';
-import {createPrintJobSchema, updateStatusSchema} from '../validation/schemas.js';
+import {createPrintJobSchema, printJobsFilterSchema, updateStatusSchema} from '../validation/schemas.js';
 
 export const printzRouter = Router();
 
@@ -11,7 +11,8 @@ printzRouter.get('/', asyncHandler(async (req, res) => {
 
     // Een browser vraagt om HTML en krijgt een overzichtspagina; de gateway en frontend krijgen JSON.
     if (req.accepts(['json', 'html']) === 'html') {
-        res.send(renderPrintJobsPage(printJobs));
+        const {filter} = printJobsFilterSchema.parse(req.query);
+        res.send(renderPrintJobsPage(printJobs, filter));
         return;
     }
 

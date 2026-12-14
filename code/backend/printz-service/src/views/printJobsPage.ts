@@ -1,5 +1,6 @@
 import type {PrintJobStatus} from '../generated/prisma/client.js';
 import type {printZService} from '../services/index.js';
+import type {PrintJobsFilter} from '../validation/schemas.js';
 
 type PrintJob = Awaited<ReturnType<typeof printZService.getPrintJobs>>[number];
 
@@ -129,15 +130,27 @@ function renderJob(job: PrintJob): string {
     </li>`;
 }
 
-export function renderPrintJobsPage(printJobs: PrintJob[]): string {
+// Twee tabs: 'bezig' is alles wat nog niet verzendklaar is (ook mislukt), 'afgerond' is verzendklaar.
+function renderFilterTabs(filter: PrintJobsFilter, busy: number, failed: number, done: number): string {
+    const tab = (value: PrintJobsFilter, label: string, extra = '') =>
+        `<a href="?filter=${value}"${filter === value ? ' aria-current="page"' : ''}>${label} (${extra})</a>`;
+
+    return `<nav class="tabs" aria-label="Filter printopdrachten">
+            ${tab('bezig', 'Bezig', `${busy}${failed > 0 ? `, <strong>${failed} mislukt</strong>` : ''}`)}
+            ${tab('afgerond', 'Afgerond', String(done))}
+        </nav>`;
+}
+
+export function renderPrintJobsPage(printJobs: PrintJob[], filter: PrintJobsFilter): string {
     // Mislukte opdrachten bovenaan, daarna de meest recent bijgewerkte.
-    const jobs = [...printJobs].sort((a, b) =>
+    const sorted = [...printJobs].sort((a, b) =>
         Number(b.status === 'FAILED') - Number(a.status === 'FAILED') ||
         b.updatedAt.getTime() - a.updatedAt.getTime());
 
-    const failed = jobs.filter((job) => job.status === 'FAILED').length;
-    const ready = jobs.filter((job) => job.status === 'READY_TO_SHIP').length;
-    const busy = jobs.length - failed - ready;
+    const busyJobs = sorted.filter((job) => job.status !== 'READY_TO_SHIP');
+    const doneJobs = sorted.filter((job) => job.status === 'READY_TO_SHIP');
+    const failed = busyJobs.filter((job) => job.status === 'FAILED').length;
+    const jobs = filter === 'afgerond' ? doneJobs : busyJobs;
 
     return `<!doctype html>
 <html lang="nl">
@@ -155,8 +168,11 @@ export function renderPrintJobsPage(printJobs: PrintJob[]): string {
         main { max-width: 64rem; margin: 0 auto; padding: 2rem 1rem; }
         header { border-bottom: 1px solid var(--border); padding-bottom: 1rem; margin-bottom: 1.5rem; }
         h1 { margin: 0; font-size: 1.5rem; }
-        .summary { margin: .25rem 0 0; color: var(--muted); font-size: .875rem; }
-        .summary strong { color: var(--red-text); }
+        .tabs { display: flex; gap: 1.25rem; margin-top: .75rem; font-size: .875rem; }
+        .tabs a { color: var(--muted); text-decoration: none; padding-bottom: .25rem; border-bottom: 2px solid transparent; }
+        .tabs a:hover { color: var(--ink); }
+        .tabs a[aria-current="page"] { color: var(--ink); font-weight: 600; border-bottom-color: var(--ink); }
+        .tabs strong { color: var(--red-text); }
         ul.jobs { list-style: none; margin: 0; padding: 0; display: grid; gap: .75rem; }
         .job { background: #fff; border: 1px solid var(--border); border-radius: 8px; padding: 1rem; }
         .job.failed { background: var(--red-bg); border-left: 4px solid var(--red); }
@@ -197,10 +213,10 @@ export function renderPrintJobsPage(printJobs: PrintJob[]): string {
 <main>
     <header>
         <h1>Printopdrachten</h1>
-        <p class="summary">${jobs.length} totaal · ${busy} in behandeling · ${ready} verzendklaar${failed > 0 ? ` · <strong>${failed} mislukt</strong>` : ''}</p>
+        ${renderFilterTabs(filter, busyJobs.length, failed, doneJobs.length)}
     </header>
     ${jobs.length === 0
-        ? '<p class="empty">Er zijn op dit moment geen printopdrachten.</p>'
+        ? `<p class="empty">${filter === 'afgerond' ? 'Nog geen afgeronde printopdrachten.' : 'Er zijn geen printopdrachten in behandeling.'}</p>`
         : `<ul class="jobs">${jobs.map(renderJob).join('')}</ul>`}
 </main>
 </body>
