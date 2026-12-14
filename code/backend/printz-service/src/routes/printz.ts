@@ -1,19 +1,20 @@
 import {Router} from 'express';
-import {z} from 'zod';
 import {printZService} from '../services/index.js';
 import {asyncHandler} from '../middleware/errorHandling.js';
+import {renderPrintJobsPage} from '../views/printJobsPage.js';
+import {createPrintJobSchema, updateStatusSchema} from '../validation/schemas.js';
 
 export const printzRouter = Router();
 
-const createPrintJobSchema = z.object({
-    orderId: z.string().trim().min(1),
-    itemId: z.string().trim().min(1),
-    sku: z.string().trim().min(1),
-    designUrl: z.string().trim().url(),
-});
-
-printzRouter.get('/', asyncHandler(async (_req, res) => {
+printzRouter.get('/', asyncHandler(async (req, res) => {
     const printJobs = await printZService.getPrintJobs();
+
+    // Een browser vraagt om HTML en krijgt een overzichtspagina; de gateway en frontend krijgen JSON.
+    if (req.accepts(['json', 'html']) === 'html') {
+        res.send(renderPrintJobsPage(printJobs));
+        return;
+    }
+
     res.json({data: printJobs, meta: {count: printJobs.length}});
 }));
 
@@ -22,4 +23,33 @@ printzRouter.post('/', asyncHandler(async (req, res) => {
     const input = createPrintJobSchema.parse(req.body);
     const printJob = await printZService.createPrintJob(input);
     res.status(201).json({data: printJob});
+}));
+
+// Voorlopig vaste medewerker; later komt dit uit de ingelogde gebruiker.
+const PRINTZ_EMPLOYEE = 'Ashraf';
+
+/** Status van een printopdracht wijzigen, vanuit het formulier op de overzichtspagina of als JSON. */
+printzRouter.post('/:id/status', asyncHandler(async (req, res) => {
+    const {status} = updateStatusSchema.parse(req.body);
+    const result = await printZService.updateStatus(req.params.id, status, PRINTZ_EMPLOYEE);
+
+    if (!result.ok && result.reason === 'NOT_FOUND') {
+        res.status(404).json({error: {code: 'NOT_FOUND', message: 'Printopdracht niet gevonden'}});
+        return;
+    }
+
+    if (!result.ok && result.reason === 'LOCKED') {
+        res.status(409).json({
+            error: {code: 'PRINT_JOB_LOCKED', message: 'Een verzendklare printopdracht kan niet meer worden aangepast'},
+        });
+        return;
+    }
+
+    // Na een formulier terug naar het overzicht, zodat de pagina de nieuwe status laat zien.
+    if (req.accepts(['json', 'html']) === 'html') {
+        res.redirect(303, '/printz');
+        return;
+    }
+
+    res.json({data: result.ok ? result.printJob : null});
 }));

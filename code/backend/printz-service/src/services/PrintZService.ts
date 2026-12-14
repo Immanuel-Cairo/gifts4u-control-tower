@@ -1,15 +1,16 @@
 import {prisma} from '../lib/prisma.js';
-
-export type CreatePrintJobInput = {
-    orderId: string;
-    itemId: string;
-    sku: string;
-    designUrl: string;
-};
+import type {PrintJobStatus} from '../generated/prisma/client.js';
+import type {CreatePrintJobInput} from '../validation/schemas.js';
 
 const withStatusHistory = {
     include: {statusHistory: {orderBy: {changedAt: 'asc' as const}}},
 };
+
+type PrintJobWithHistory = Awaited<ReturnType<PrintZService['getPrintJobs']>>[number];
+
+export type UpdateStatusResult =
+    | {ok: true; printJob: PrintJobWithHistory}
+    | {ok: false; reason: 'NOT_FOUND' | 'LOCKED'};
 
 export class PrintZService {
 
@@ -37,6 +38,31 @@ export class PrintZService {
             },
             ...withStatusHistory,
         });
+    }
+
+    /**
+     * Zet een printopdracht op een nieuwe status en schrijft die wijziging in de geschiedenis.
+     * Een verzendklare opdracht is afgerond en kan niet meer worden aangepast.
+     */
+    async updateStatus(id: string, status: PrintJobStatus, changedById: string): Promise<UpdateStatusResult> {
+        const job = await prisma.printJob.findUnique({where: {id}, ...withStatusHistory});
+        if (!job) return {ok: false, reason: 'NOT_FOUND'};
+        if (job.status === 'READY_TO_SHIP') return {ok: false, reason: 'LOCKED'};
+        if (job.status === status) return {ok: true, printJob: job};
+
+        const now = new Date();
+        const printJob = await prisma.printJob.update({
+            where: {id},
+            data: {
+                status,
+                // De tijden alleen invullen op het moment dat die stap voor het eerst bereikt wordt.
+                printingStartedAt: status === 'PRINTING' && !job.printingStartedAt ? now : undefined,
+                readyAt: status === 'READY_TO_SHIP' ? now : undefined,
+                statusHistory: {create: [{status, changedAt: now, changedById}]},
+            },
+            ...withStatusHistory,
+        });
+        return {ok: true, printJob};
     }
 
     async CreateShipment() {
