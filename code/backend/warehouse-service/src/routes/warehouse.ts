@@ -8,3 +8,21 @@ warehouseRouter.get('/', asyncHandler(async (_req, res) => {
     const blankProducts = await warehouseService.getAllBlankProducts();
     res.json({data: blankProducts, meta: {count: blankProducts.length}});
 }));
+
+/**
+ * Voorraadcheck voor de webshop: /magazijn/stock/:sku
+ * SKU's bevatten spaties, dus de client moet ze URL-encoden.
+ */
+warehouseRouter.get('/stock/:sku', asyncHandler(async (req, res) => {
+    const sku = req.params.sku;
+    const stock = await warehouseService.getStockBySku(sku);
+
+    if (!stock) {
+        res.status(404).json({
+            error: {code: 'UNKNOWN_SKU', message: `Onbekende SKU: ${sku}`},
+        });
+        return;
+    }
+
+    res.json({data: stock});
+}));
