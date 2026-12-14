@@ -1,23 +1,37 @@
 <script lang="ts">
-	import { isActiveLink, navLinks } from '../nav';
+	import { isActiveLink, navLinks, type NavLink } from '../nav';
 	import { cart } from '../cart.svelte';
 
-	let { activePath = '/' }: { activePath?: string } = $props();
+	let {
+		activePath = '/',
+		links = navLinks,
+		homeHref = '/',
+		subtitle
+	}: {
+		activePath?: string;
+		links?: readonly NavLink[];
+		homeHref?: string;
+		subtitle?: string;
+	} = $props();
 </script>
 
 <nav
 	aria-label="Hoofdnavigatie"
 	class="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-4 px-4 py-4"
 >
-	<a
-		href="/"
-		class="text-2xl font-bold tracking-tight text-[var(--color-primary)]"
-		style="font-family: var(--font-heading)"
-	>
-		GIFTS-4-U
+	<a href={homeHref} class="flex items-baseline gap-2">
+		<span
+			class="text-2xl font-bold tracking-tight text-[var(--color-primary)]"
+			style="font-family: var(--font-heading)"
+		>
+			GIFTS-4-U
+		</span>
+		{#if subtitle}
+			<span class="text-sm font-semibold text-[var(--color-muted)]">{subtitle}</span>
+		{/if}
 	</a>
 	<ul class="flex flex-wrap items-center gap-1 sm:gap-2">
-		{#each navLinks as link (link.href)}
+		{#each links as link (link.href)}
 			<li>
 				<a
 					href={link.href}
