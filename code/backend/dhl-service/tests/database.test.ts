@@ -73,7 +73,6 @@ it('keeps equal SKUs separate and releases the customer leg only once', async ()
   expect(await client.transport.count()).toBe(3);
   const row = await client.transport.findFirstOrThrow({ where: { leg: 'CUSTOMER' } });
   expect(row.itemId).toBe(job.itemId);
-  expect(await service.change(row.id, 0, 'SENT', 'Sam')).toBe(409);
   expect(await service.change(row.id, 0, 'RECEIVED', 'Sam')).toBe(200);
   expect(await service.change(row.id, 0, 'RECEIVED', 'Sam')).toBe(409);
   expect(await service.change(row.id, 1, 'FAILED', 'Kim')).toBe(200);
@@ -83,12 +82,30 @@ it('keeps equal SKUs separate and releases the customer leg only once', async ()
   });
   expect(await service.change(row.id, 2, 'SENT', 'Kim')).toBe(200);
   expect(await service.change(row.id, 3, 'DELIVERED', 'Kim')).toBe(200);
-  expect(await service.change(row.id, 4, 'FAILED', 'Sam')).toBe(409);
+  expect(await service.change(row.id, 4, 'DELIVERED', 'Sam')).toBe(409);
   const changes = await client.transportChange.findMany({
     where: { transportId: row.id },
     orderBy: { id: 'asc' },
   });
   expect(changes.map((change) => change.changedBy)).toEqual(['Sam', 'Kim', 'Kim', 'Kim']);
+});
+
+it('allows direct status selection and corrections without losing the audit trail', async () => {
+  const service = new TransportService(client);
+  const { id } = await client.transport.create({
+    data: { orderId: 'WEB-EDIT', itemId: 'WEB-EDIT-1', sku: 'MOK', leg: 'PRINTZ' },
+  });
+  const statuses = ['DELIVERED', 'SENT', 'FAILED', 'SENT', 'PLANNED'];
+  for (const [version, status] of statuses.entries()) {
+    expect(await service.change(id, version, status, 'Noor')).toBe(200);
+  }
+  expect(await service.change(id, 1, 'RECEIVED', 'Sam')).toBe(409);
+  const row = await client.transport.findUniqueOrThrow({
+    where: { id },
+    include: { history: { orderBy: { id: 'asc' } } },
+  });
+  expect(row).toMatchObject({ status: 'PLANNED', failed: false, version: 5 });
+  expect(row.history.map((change) => change.status)).toEqual(statuses);
 });
 
 it('rejects empty names and keeps import separate from webshop lines', async () => {
