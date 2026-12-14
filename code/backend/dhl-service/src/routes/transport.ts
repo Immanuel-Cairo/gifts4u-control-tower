@@ -24,7 +24,7 @@ export function transportRouter(db: PrismaClient) {
       typeof changedBy !== 'string' ||
       !changedBy.trim() ||
       changedBy.length > 80 ||
-      !['RECEIVED', 'SENT', 'DELIVERED', 'FAILED'].includes(status)
+      !['PLANNED', 'RECEIVED', 'SENT', 'DELIVERED', 'FAILED'].includes(status)
     ) {
       res.status(400).json({ error: { message: 'Controleer je naam, zending en status.' } });
       return;

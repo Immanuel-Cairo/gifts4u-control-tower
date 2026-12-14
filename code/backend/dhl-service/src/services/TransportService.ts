@@ -4,8 +4,6 @@ type OrderLine = Pick<Transport, 'orderId' | 'itemId' | 'sku'>;
 type PrintJob = OrderLine & { status: string };
 type Lot = { shipmentReference: string; lines: { id: string; sku: string }[] };
 
-const next = { PLANNED: 'RECEIVED', RECEIVED: 'SENT', SENT: 'DELIVERED' } as const;
-
 async function readSource<T>(url: string): Promise<T[]> {
   const response = await fetch(url, { signal: AbortSignal.timeout(3500) });
   if (!response.ok) throw new Error('Bron niet beschikbaar');
@@ -71,9 +69,9 @@ export class TransportService {
   async change(id: number, version: number, status: string, changedBy: string) {
     const row = await this.db.transport.findUnique({ where: { id } });
     if (!row) return 404;
-    if (row.version !== version || row.status === 'DELIVERED') return 409;
+    if (row.version !== version) return 409;
     const failed = status === 'FAILED';
-    if (failed ? row.failed : next[row.status as keyof typeof next] !== status) return 409;
+    if (failed ? row.failed : !row.failed && row.status === status) return 409;
 
     // De versieclaim en de historieregel vormen één transactie, ook bij dubbelklikken.
     return this.db.$transaction(async (tx) => {

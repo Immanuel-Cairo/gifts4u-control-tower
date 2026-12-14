@@ -5,6 +5,7 @@
 	let { data, form }: PageProps = $props();
 	let query = $state('');
 	let filter = $state('Alle');
+	const statuses = [...phases, 'FAILED'] as const;
 	const tabs = ['Alle', 'Onderweg', 'Fout', 'Afgeleverd'];
 	const visible = $derived(
 		data.shipments.filter(
@@ -14,7 +15,7 @@
 					(filter === 'Fout'
 						? row.failed
 						: filter === 'Afgeleverd'
-							? row.status === 'DELIVERED'
+							? row.status === 'DELIVERED' && !row.failed
 							: row.status === 'SENT' && !row.failed))
 		)
 	);
@@ -93,10 +94,10 @@
 			</p>{/if}
 		{#if data.employee}
 			<div class="space-y-5">
-				{#each visible as row (row.id)}
+				{#each visible as row (row.id + '-' + row.version)}
 					{@const last = row.history.at(-1)}
 					{@const index = phases.indexOf(row.status)}
-					{@const next = phases[index + 1]}
+					{@const current = row.failed ? 'FAILED' : row.status}
 					<article
 						class="border border-l-4 border-gray-200 p-5 shadow-sm {row.failed
 							? 'border-l-[#d40511]'
@@ -130,20 +131,22 @@
 									name="version"
 									value={row.version}
 								/>
-								{#if next}<button class="primary" name="status" value={next}
-										>{index === 0
-											? 'Ontvangen'
-											: index === 1
-												? 'Verzonden'
-												: row.leg === 'CUSTOMER'
-													? 'Ontvangen bij klant'
-													: 'Ontvangen op bestemming'}</button
-									>
-									{#if !row.failed}<button
-											class="cursor-pointer rounded-sm border border-[#d40511] px-5 py-2 text-sm font-bold text-[#d40511]"
-											name="status"
-											value="FAILED">Fout</button
-										>{/if}{/if}
+								<select
+									name="status"
+									required
+									aria-label={'Status aanpassen voor ' + row.trackingNumber}
+									class="min-w-0 cursor-pointer rounded-sm border border-gray-500 bg-white px-3 py-2 text-sm"
+								>
+									<option value="">{labels[current]} · Wijzigen</option>
+									{#each statuses as status (status)}
+										<option value={status} disabled={status === current}>
+											{status === 'DELIVERED' && row.leg === 'CUSTOMER'
+												? 'Ontvangen bij klant'
+												: labels[status]}
+										</option>
+									{/each}
+								</select>
+								<button class="primary">Opslaan</button>
 							</form>
 						</div>
 						{#if row.failed}<p class="mt-4 font-bold text-red-700">
