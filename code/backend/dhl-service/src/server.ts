@@ -1,5 +1,5 @@
 import { databaseUrl } from '../database-url.js';
-import { app } from './app.js';
+import { createApp } from './app.js';
 import { readPort } from './config.js';
 import { createPrismaClient } from './lib/prisma.js';
 
@@ -7,7 +7,7 @@ const port = readPort(process.env.PORT);
 const prisma = createPrismaClient(databaseUrl);
 await prisma.$connect();
 
-const server = app.listen(port, () => {
+const server = createApp(prisma).listen(port, () => {
   console.log(`DHL service listening on port ${port}`);
 });
 

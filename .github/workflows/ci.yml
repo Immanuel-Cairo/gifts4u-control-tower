@@ -39,3 +39,31 @@ jobs:
       - run: npm run build
 
       - run: npm test
+
+  gateway:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: code/backend/api-gateway-service
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: npm test
+
+  frontend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: code/frontend/svelte
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: npm run check
+      - run: npx eslint src/routes/+layout.svelte src/routes/+page.svelte src/routes/dhl src/lib/DTO/transportDTO.ts src/lib/server/transports.ts
+      - run: npm run build

@@ -31,3 +31,29 @@ model Shipment {
   @@index([orderReference])
   @@map("shipments")
 }
+
+// Een transport kan al gepland zijn voordat een afleveradres bekend is.
+model Transport {
+  id Int @id @default(autoincrement())
+  orderId String
+  itemId String
+  sku String
+  leg String
+  status String @default("PLANNED")
+  failed Boolean @default(false)
+  version Int @default(0)
+  history TransportChange[]
+
+  @@unique([orderId, itemId, leg])
+}
+
+model TransportChange {
+  id Int @id @default(autoincrement())
+  transportId Int
+  transport Transport @relation(fields: [transportId], references: [id])
+  status String
+  changedBy String
+  changedAt DateTime @default(now())
+
+  @@index([transportId, id])
+}

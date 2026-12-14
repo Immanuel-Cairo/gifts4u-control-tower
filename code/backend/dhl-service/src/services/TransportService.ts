@@ -1,0 +1,89 @@
+import type { PrismaClient, Transport } from '../generated/prisma/client.js';
+
+type OrderLine = Pick<Transport, 'orderId' | 'itemId' | 'sku'>;
+type PrintJob = OrderLine & { status: string };
+type Lot = { shipmentReference: string; lines: { id: string; sku: string }[] };
+
+const next = { PLANNED: 'RECEIVED', RECEIVED: 'SENT', SENT: 'DELIVERED' } as const;
+
+async function readSource<T>(url: string): Promise<T[]> {
+  const response = await fetch(url, { signal: AbortSignal.timeout(3500) });
+  if (!response.ok) throw new Error('Bron niet beschikbaar');
+  const { data } = (await response.json()) as { data: unknown };
+  if (!Array.isArray(data)) throw new Error('Geen lijst ontvangen');
+  return data;
+}
+
+export class TransportService {
+  constructor(private readonly db: PrismaClient) {}
+
+  // Ook bij opnieuw ophalen of na uitval blijven bestaande nummers en historie intact.
+  private async register({ orderId, itemId, sku }: OrderLine, leg: string) {
+    if (![orderId, itemId, sku].every((value) => typeof value === 'string' && value.trim())) {
+      throw new Error('Onvolledige orderregel');
+    }
+    await this.db.transport.upsert({
+      where: { orderId_itemId_leg: { orderId, itemId, leg } },
+      create: { orderId, itemId, sku, leg },
+      update: { sku },
+    });
+  }
+
+  async syncPrints(jobs: PrintJob[]) {
+    for (const job of jobs) {
+      await this.register(job, 'PRINTZ');
+      if (job.status === 'READY_TO_SHIP') await this.register(job, 'CUSTOMER');
+    }
+  }
+
+  async syncImports(lots: Lot[]) {
+    for (const lot of lots) {
+      for (const line of lot.lines) {
+        await this.register(
+          { orderId: lot.shipmentReference, itemId: line.id, sku: line.sku },
+          'IMPORT',
+        );
+      }
+    }
+  }
+
+  async overview() {
+    const printz = process.env.PRINTZ_SERVICE_URL || 'http://localhost:4000';
+    const hongkong = process.env.HONGKONG_SERVICE_URL || 'http://localhost:4006';
+    const sources = await Promise.allSettled([
+      readSource<PrintJob>(printz + '/printz?view=transport').then((jobs) => this.syncPrints(jobs)),
+      readSource<Lot>(hongkong + '/import/shipments').then((lots) => this.syncImports(lots)),
+    ]);
+    const unavailable = ['Printz', 'Import'].filter(
+      (_, index) => sources[index].status === 'rejected',
+    );
+    const rows = await this.db.transport.findMany({
+      orderBy: { id: 'desc' },
+      include: { history: { orderBy: { id: 'asc' } } },
+    });
+    const data = rows.map((row) => ({
+      ...row,
+      trackingNumber: 'JJD' + String(row.id).padStart(15, '0'),
+    }));
+    return { data, meta: { count: data.length, unavailable } };
+  }
+
+  async change(id: number, version: number, status: string, changedBy: string) {
+    const row = await this.db.transport.findUnique({ where: { id } });
+    if (!row) return 404;
+    if (row.version !== version || row.status === 'DELIVERED') return 409;
+    const failed = status === 'FAILED';
+    if (failed ? row.failed : next[row.status as keyof typeof next] !== status) return 409;
+
+    // De versieclaim en de historieregel vormen één transactie, ook bij dubbelklikken.
+    return this.db.$transaction(async (tx) => {
+      const result = await tx.transport.updateMany({
+        where: { id, version },
+        data: { status: failed ? row.status : status, failed, version: { increment: 1 } },
+      });
+      if (!result.count) return 409;
+      await tx.transportChange.create({ data: { transportId: id, changedBy, status } });
+      return 200;
+    });
+  }
+}

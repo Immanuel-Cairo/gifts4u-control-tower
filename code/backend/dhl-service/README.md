@@ -33,7 +33,9 @@ Het migratiescript maakt de bovenliggende map zo nodig aan. Gebruik `file:./rela
 
 Dit is een livenesscheck van het HTTP-proces, geen controle op beschikbare migraties of bereikbaarheid van ketenpartners. De app kan voor tests worden geïmporteerd zonder een poort te openen; `src/server.ts` verzorgt configuratie, databaseverbinding en het afsluiten van de service.
 
-De servicebasis bevat nog geen shipment-CRUD, frontend, echte externe DHL-integratie of events naar de Control Tower. Onbekende routes antwoorden met HTTP 404. De functionele stories #127–#136 blijven open; bevestigde ophaling en aflevering met bewijs moeten daarin worden geïmplementeerd voordat statuswijzigingen via een API worden aangeboden.
+Voor #241 haalt de Svelte-pagina `/dhl` via de gateway `GET /dhl/shipments` op. De service synchroniseert geaccepteerde Printz-regels (PRINTZ_SERVICE_URL, standaard http://localhost:4000) en importpartijen (HONGKONG_SERVICE_URL, standaard http://localhost:4006). Start Hongkong op 4006 naast het magazijn op 4004. Stel in Svelte ook HONGKONG_SERVICE_API_URL in op http://localhost:4006. De gateway gebruikt DHL_SERVICE_URL (standaard http://localhost:4003).
+
+De combinatie order, regel en traject is uniek. Het lokale JJD-nummer is een simulatie en werkt niet bij de echte vervoerder. POST `/dhl/shipments/:id/status` accepteert status, version en changedBy. De naam is een zelf opgegeven registratie zonder identiteitscontrole. De laatste bevestigde stap blijft bij FAILED bewaard. Een volgende geldige stap heft de fout op. De volledige historie blijft zichtbaar.
 
 ## Database
 
