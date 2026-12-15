@@ -33,7 +33,15 @@ Het migratiescript maakt de bovenliggende map zo nodig aan. Gebruik `file:./rela
 
 Dit is een livenesscheck van het HTTP-proces, geen controle op beschikbare migraties of bereikbaarheid van ketenpartners. De app kan voor tests worden geïmporteerd zonder een poort te openen; `src/server.ts` verzorgt configuratie, databaseverbinding en het afsluiten van de service.
 
-Voor #241 haalt de Svelte-pagina `/dhl` via de gateway `GET /dhl/shipments` op. De service synchroniseert geaccepteerde Printz-regels (PRINTZ_SERVICE_URL, standaard http://localhost:4000) en importpartijen (HONGKONG_SERVICE_URL, standaard http://localhost:4006). Start Hongkong op 4006 naast het magazijn op 4004. Stel in Svelte ook HONGKONG_SERVICE_API_URL in op http://localhost:4006. De gateway gebruikt DHL_SERVICE_URL (standaard http://localhost:4003).
+## Overdrachten (#252)
+
+De webshop zet per regel een ontwerp klaar bij Printz en vraagt het magazijn om verzending. Het magazijn boekt de voorraad en de uitgaande opdracht samen. Hongkong meldt importregels apart. Printz meldt de klantzending bij verzendklaar. Deze services gebruiken DHL_SERVICE_URL (standaard http://localhost:4003) en sturen geen ontwerp mee.
+
+DHL bevestigt aflevering via de interne route POST `/internal/receipts` van Printz of het magazijn. Printz activeert het ontwerp en het magazijn boekt een bekende SKU eenmaal bij. Een latere statuscorrectie draait een uitgevoerde voorraadboeking of gestarte productie niet terug. Onbekende SKU’s blijven in afwachting van bevestiging. Gebruik interne routes alleen binnen het vertrouwde demonetwerk. Stel HANDOVER_TOKEN op alle vier services gelijk in om de interne POST-routes met een bearer-token af te schermen. Zonder deze variabele is de lokale demo zonder serviceauthenticatie toegankelijk.
+
+Het magazijn herhaalt onverzonden opdrachten na 15 seconden. DHL probeert openstaande bevestigingen na 30 seconden opnieuw en controleert ook Printz en Hongkong op gemiste meldingen. Stel PRINTZ_SERVICE_URL, WAREHOUSE_SERVICE_URL en HONGKONG_SERVICE_URL in bij afwijkende poorten (standaard 4000, 4004 en 4006). Svelte gebruikt GATEWAY_SERVICE_API_URL en HONGKONG_SERVICE_API_URL.
+
+Gebruik voor de ketentest lege SQLite-databases met de migraties uit deze branch. Bestaande Printz- en magazijndatabases uit `prisma db push` hebben geen migratiehistorie en vereisen eerst een baseline. De ketentest maakt eigen tijdelijke databases.
 
 De combinatie order, regel en traject is uniek. Het lokale JJD-nummer is een simulatie en werkt niet bij de echte vervoerder. POST `/dhl/shipments/:id/status` accepteert status, version en changedBy. De naam is een zelf opgegeven registratie zonder identiteitscontrole. De laatste bevestigde stap blijft bij FAILED bewaard. De medewerker kan elke status rechtstreeks kiezen, ook om een eerdere invoer te corrigeren. Het opnieuw bevestigen van de laatste stap heft een fout op. De volledige historie blijft zichtbaar.
 

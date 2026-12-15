@@ -1,3 +1,4 @@
+import {lineSchema, receiveImport, retryDispatches} from './services/HandoverService.js';
 import express from 'express';
 import cors from 'cors';
 import dotenv from 'dotenv';
@@ -21,6 +22,22 @@ app.get('/health', (_req, res) => {
 });
 
 app.use('/magazijn', warehouseRouter);
+
+app.post('/internal/receipts', async (req, res) => {
+    const token = process.env.HANDOVER_TOKEN;
+    if (req.get('origin') || (token && req.get('authorization') !== 'Bearer ' + token)) {
+      res.sendStatus(403);
+      return;
+    }
+    const received = await receiveImport(lineSchema.parse(req.body));
+    res.sendStatus(received ? 200 : 409);
+});
+
+async function retry() {
+    await retryDispatches().catch(console.error);
+    setTimeout(retry, 15000).unref();
+}
+void retry();
 
 app.use(errorHandler);
 

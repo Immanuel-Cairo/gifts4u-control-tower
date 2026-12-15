@@ -1,3 +1,5 @@
+import {prisma} from './lib/prisma.js';
+import {printZService} from './services/index.js';
 import express from 'express';
 import cors from 'cors';
 import dotenv from 'dotenv';
@@ -23,6 +25,28 @@ app.get('/health', (_req, res) => {
 });
 
 app.use('/printz', printzRouter);
+
+app.post('/internal/receipts', async (req, res) => {
+    const token = process.env.HANDOVER_TOKEN;
+    if (req.get('origin') || (token && req.get('authorization') !== 'Bearer ' + token)) {
+      res.sendStatus(403);
+      return;
+    }
+    const {orderId, itemId, sku} = req.body ?? {};
+    if (typeof itemId !== 'string') {
+        res.sendStatus(400);
+        return;
+    }
+    const design = await prisma.pendingDesign.findUnique({where: {itemId}});
+    if (!design || design.orderId !== orderId || design.sku !== sku) {
+        // Bestaande opdrachten van vóór de migratie waren al in productie.
+        const existing = await prisma.printJob.findUnique({where: {itemId}});
+        res.sendStatus(existing && existing.orderId === orderId && existing.sku === sku ? 200 : 409);
+        return;
+    }
+    await printZService.createPrintJob(design);
+    res.sendStatus(200);
+});
 
 app.use(errorHandler);
 

@@ -66,7 +66,8 @@ it('persists a shipment across reconnects and repeated migration deployment', as
 it('keeps equal SKUs separate and releases the customer leg only once', async () => {
   const service = new TransportService(client);
   const job = { orderId: 'WEB-1', itemId: 'WEB-1-1', sku: 'MOK', status: 'RECEIVED' };
-  await service.syncPrints([job, { ...job, itemId: 'WEB-1-2' }]);
+  await service.register(job, 'PRINTZ');
+  await service.register({ ...job, itemId: 'WEB-1-2' }, 'PRINTZ');
   expect(await client.transport.count()).toBe(2);
   const ready = { ...job, status: 'READY_TO_SHIP' };
   await service.syncPrints([ready, ready, job]);
@@ -93,7 +94,7 @@ it('keeps equal SKUs separate and releases the customer leg only once', async ()
 it('allows direct status selection and corrections without losing the audit trail', async () => {
   const service = new TransportService(client);
   const { id } = await client.transport.create({
-    data: { orderId: 'WEB-EDIT', itemId: 'WEB-EDIT-1', sku: 'MOK', leg: 'PRINTZ' },
+    data: { orderId: 'WEB-EDIT', itemId: 'WEB-EDIT-1', sku: 'MOK', leg: 'CUSTOMER' },
   });
   const statuses = ['DELIVERED', 'SENT', 'FAILED', 'SENT', 'PLANNED'];
   for (const [version, status] of statuses.entries()) {
@@ -154,6 +155,27 @@ it('keeps customer tracking and history visible when Printz goes offline', async
       status: 'RECEIVED',
       history: [{ changedBy: 'Noor', status: 'RECEIVED' }],
     });
+  } finally {
+    vi.unstubAllGlobals();
+  }
+});
+
+it('retries an unacknowledged delivery without duplicating its status or sending designs', async () => {
+  const service = new TransportService(client);
+  const line = { orderId: 'WEB-RETRY', itemId: 'WEB-RETRY-1', sku: 'MOK', quantity: 3 };
+  const { id } = await service.register(line, 'PRINTZ');
+  const notify = vi.fn().mockRejectedValueOnce(new Error('Offline')).mockResolvedValue(new Response());
+  vi.stubGlobal('fetch', notify);
+  try {
+    expect(await service.change(id, 0, 'FAILED', 'Kim')).toBe(200);
+    expect(notify).not.toHaveBeenCalled();
+    expect(await service.change(id, 1, 'DELIVERED', 'Kim')).toBe(200);
+    expect(await service.change(id, 1, 'DELIVERED', 'Kim')).toBe(409);
+    await service.retryReceipts();
+    await service.retryReceipts();
+    expect(notify).toHaveBeenCalledTimes(2);
+    expect(JSON.parse(notify.mock.calls[1][1].body)).toEqual(line);
+    expect(await client.transportChange.count({ where: { transportId: id } })).toBe(2);
   } finally {
     vi.unstubAllGlobals();
   }

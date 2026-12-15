@@ -42,6 +42,8 @@ model Transport {
   status String @default("PLANNED")
   failed Boolean @default(false)
   version Int @default(0)
+  quantity Int @default(1)
+  pendingReceipt Boolean @default(false)
   history TransportChange[]
 
   @@unique([orderId, itemId, leg])

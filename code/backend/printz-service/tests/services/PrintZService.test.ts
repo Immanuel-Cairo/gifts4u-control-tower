@@ -45,7 +45,7 @@ describe('PrintZService', () => {
       data: {
         ...input,
         statusHistory: {
-          create: [{ status: 'RECEIVED', changedById: 'webshop-service' }],
+          create: [{ status: 'RECEIVED', changedById: 'DHL' }],
         },
       },
       include: { statusHistory: { orderBy: { changedAt: 'asc' } } },

@@ -5,8 +5,10 @@ services:
   dhl-service:
     build: ./dhl-service
     environment:
+      HANDOVER_TOKEN: ${HANDOVER_TOKEN:-}
       DATABASE_URL: file:/data/database.sqlite
       PORT: 4003
+      WAREHOUSE_SERVICE_URL: http://warehouse-service:4004
       PRINTZ_SERVICE_URL: http://printz-service:4000
       HONGKONG_SERVICE_URL: http://hongkong-service:4006
     volumes:
@@ -17,7 +19,9 @@ services:
   printz-service:
     build: ./printz-service
     environment:
+      HANDOVER_TOKEN: ${HANDOVER_TOKEN:-}
       PORT: 4000
+      DHL_SERVICE_URL: http://dhl-service:4003
       DATABASE_URL: file:/data/database.sqlite
     volumes:
       - printz-data:/data
@@ -25,7 +29,9 @@ services:
   hongkong-service:
     build: ./hongkong-service
     environment:
+      HANDOVER_TOKEN: ${HANDOVER_TOKEN:-}
       PORT: 4006
+      DHL_SERVICE_URL: http://dhl-service:4003
       DATABASE_URL: file:/data/database.sqlite
     volumes:
       - hongkong-data:/data
@@ -35,8 +41,10 @@ services:
   warehouse-service:
     build: ./warehouse-service
     environment:
+      HANDOVER_TOKEN: ${HANDOVER_TOKEN:-}
       DATABASE_URL: file:/data/database.sqlite
       PORT: 4004
+      DHL_SERVICE_URL: http://dhl-service:4003
     volumes:
       - warehouse-data:/data
     ports:

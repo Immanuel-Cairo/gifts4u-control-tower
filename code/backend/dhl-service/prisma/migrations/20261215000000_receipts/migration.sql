@@ -1,0 +1,2 @@
+ALTER TABLE "Transport" ADD COLUMN "quantity" INTEGER NOT NULL DEFAULT 1;
+ALTER TABLE "Transport" ADD COLUMN "pendingReceipt" BOOLEAN NOT NULL DEFAULT false;

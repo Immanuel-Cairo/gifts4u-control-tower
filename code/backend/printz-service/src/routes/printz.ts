@@ -1,3 +1,4 @@
+import {prisma} from '../lib/prisma.js';
 import {Router} from 'express';
 import {printZService} from '../services/index.js';
 import {asyncHandler} from '../middleware/errorHandling.js';
@@ -28,8 +29,15 @@ printzRouter.get('/', asyncHandler(async (req, res) => {
 /** Printverzoek vanuit de webshop: één orderregel = één printopdracht. */
 printzRouter.post('/', asyncHandler(async (req, res) => {
     const input = createPrintJobSchema.parse(req.body);
-    const printJob = await printZService.createPrintJob(input);
-    res.status(201).json({data: printJob});
+    // Een webshopontwerp wordt pas bij ontvangst zichtbaar voor de printoperator.
+    const design = await prisma.pendingDesign.upsert({
+        where: {itemId: input.itemId}, create: input, update: {},
+    });
+    if (design.orderId !== input.orderId || design.sku !== input.sku || design.designUrl !== input.designUrl) {
+        res.sendStatus(409);
+        return;
+    }
+    res.status(202).json({data: {itemId: input.itemId}});
 }));
 
 // Voorlopig vaste medewerker; later komt dit uit de ingelogde gebruiker.

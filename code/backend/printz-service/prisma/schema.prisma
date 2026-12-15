@@ -45,3 +45,11 @@ model PrintJobStatusHistory {
 
   @@map("print_job_status_history")
 }
+
+// Een ontwerp alleen is nog geen ontvangen printopdracht.
+model PendingDesign {
+  itemId String @id
+  orderId String
+  sku String
+  designUrl String
+}

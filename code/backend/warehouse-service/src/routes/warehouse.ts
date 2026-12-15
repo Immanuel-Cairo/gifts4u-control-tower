@@ -1,3 +1,4 @@
+import {dispatch, lineSchema} from '../services/HandoverService.js';
 import {Router} from 'express';
 import {warehouseService} from '../services/index.js';
 import { asyncHandler } from '../middleware/errorHandling.js';
@@ -25,4 +26,13 @@ warehouseRouter.get('/stock/:sku', asyncHandler(async (req, res) => {
     }
 
     res.json({data: stock});
+}));
+
+warehouseRouter.post('/dispatch', asyncHandler(async (req, res) => {
+    const data = await dispatch(lineSchema.parse(req.body));
+    if (!data) {
+        res.status(409).json({error: {message: 'Voorraad of orderregel is gewijzigd.'}});
+        return;
+    }
+    res.status(data.sent ? 201 : 202).json({data});
 }));
