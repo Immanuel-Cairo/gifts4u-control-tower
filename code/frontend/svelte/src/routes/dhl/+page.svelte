@@ -27,7 +27,7 @@
 		<div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-6 py-6">
 			<a href="/dhl"><img src="/dhl.svg" alt="DHL" width="146" height="32" /></a>
 			<nav class="flex flex-wrap items-center gap-6 text-sm font-bold">
-				<a href="/dhl">Zendingen</a><a href="/controle-tower/prints">Control Tower ↗</a>
+				<a href="/dhl">Zendingen</a><a href="/controle-tower/orders">Control Tower ↗</a>
 				{#if data.employee}<form method="POST" action="?/switch">
 						<button class="cursor-pointer hover:underline">{data.employee} · Wisselen</button>
 					</form>{/if}
