@@ -9,6 +9,12 @@ export const printzRouter = Router();
 printzRouter.get('/', asyncHandler(async (req, res) => {
     const printJobs = await printZService.getPrintJobs();
 
+    if (req.query.view === 'transport') {
+        const data = printJobs.map(({orderId, itemId, sku, status}) => ({orderId, itemId, sku, status}));
+        res.json({data, meta: {count: data.length}});
+        return;
+    }
+
     // Een browser vraagt om HTML en krijgt een overzichtspagina; de gateway en frontend krijgen JSON.
     if (req.accepts(['json', 'html']) === 'html') {
         const {filter} = printJobsFilterSchema.parse(req.query);

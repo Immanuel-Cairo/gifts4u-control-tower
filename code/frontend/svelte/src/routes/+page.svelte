@@ -27,4 +27,5 @@
 			Naar winkelwagen
 		</a>
 	</div>
+	<a href="/dhl" class="inline-block text-sm font-semibold underline">DHL · Zendingen beheren</a>
 </section>

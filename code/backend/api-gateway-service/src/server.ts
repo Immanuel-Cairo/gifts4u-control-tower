@@ -1,6 +1,7 @@
 // Load .env before the route modules are evaluated: they read CAR_SERVICE_URL/AUTH_SERVICE_URL at import time
 import 'dotenv/config';
 import express from 'express';
+import {dhlProxy} from './routes/dhl.js';
 import cors from 'cors';
 import {printzProxy, PRINTZ_PATHS} from './routes/printz.js';
 import {warehouseProxy, WAREHOUSE_PATHS} from './routes/warehouse.js';
@@ -31,6 +32,7 @@ app.get('/health', (_req, res) => {
 app.use(authProxy);
 app.use(printzProxy);
 app.use(warehouseProxy);
+app.use(dhlProxy);
 
 app.use((_req, res) => {
     res.status(404).json({error: 'Not found'});
