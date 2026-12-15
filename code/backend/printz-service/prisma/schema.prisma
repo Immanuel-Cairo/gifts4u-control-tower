@@ -39,6 +39,7 @@ model PrintJobStatusHistory {
   id          String         @id @default(uuid())
   printJobId  String         @map("print_job_id")
   printJob    PrintJob       @relation(fields: [printJobId], references: [id], onDelete: Cascade)
+  description String?
   status      PrintJobStatus
   changedAt   DateTime       @default(now()) @map("changed_at")
   changedById String         @map("changed_by_id")

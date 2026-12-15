@@ -55,3 +55,4 @@ Temporary Items
 /code/backend/webshop-service/prisma/migrations/20261214074511_v1/migration.sql
 /code/backend/warehouse-service/prisma/migrations/migration_lock.toml
 /code/backend/webshop-service/prisma/migrations/migration_lock.toml
+/code/backend/printz-service/prisma/migrations/20261215131109_v2/migration.sql

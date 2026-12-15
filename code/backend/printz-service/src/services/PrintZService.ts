@@ -44,7 +44,7 @@ export class PrintZService {
      * Zet een printopdracht op een nieuwe status en schrijft die wijziging in de geschiedenis.
      * Een verzendklare opdracht is afgerond en kan niet meer worden aangepast.
      */
-    async updateStatus(id: string, status: PrintJobStatus, changedById: string): Promise<UpdateStatusResult> {
+    async updateStatus(id: string, status: PrintJobStatus, changedById: string, description?: string): Promise<UpdateStatusResult> {
         const job = await prisma.printJob.findUnique({where: {id}, ...withStatusHistory});
         if (!job) return {ok: false, reason: 'NOT_FOUND'};
         if (job.status === 'READY_TO_SHIP') return {ok: false, reason: 'LOCKED'};
@@ -55,10 +55,16 @@ export class PrintZService {
             where: {id},
             data: {
                 status,
-                // De tijden alleen invullen op het moment dat die stap voor het eerst bereikt wordt.
                 printingStartedAt: status === 'PRINTING' && !job.printingStartedAt ? now : undefined,
                 readyAt: status === 'READY_TO_SHIP' ? now : undefined,
-                statusHistory: {create: [{status, changedAt: now, changedById}]},
+                statusHistory: {
+                    create: [{
+                        status,
+                        changedAt: now,
+                        changedById,
+                        description: status === 'FAILED' ? description : undefined,
+                    }],
+                },
             },
             ...withStatusHistory,
         });
