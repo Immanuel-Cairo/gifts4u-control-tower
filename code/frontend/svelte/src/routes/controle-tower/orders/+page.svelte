@@ -65,6 +65,7 @@
 		{#if row}
 			<span>{row.failed ? 'Fout · ' : ''}{labels[row.status]}</span>
 			<small>{row.trackingNumber}</small>
+			{#if row.pendingReceipt}<small>Bevestiging volgt</small>{/if}
 			{#if last}<small>{last.changedBy} · {formatTime(last.changedAt)}</small>{/if}
 		{:else}<span>Nog niet bevestigd</span>{/if}
 	</li>
@@ -103,7 +104,7 @@
 			<summary class="cursor-pointer"
 				>{row.orderId} · {row.sku} · {row.trackingNumber} · {row.failed ? 'Fout · ' : ''}{labels[
 					row.status
-				]}</summary
+				]}{row.pendingReceipt ? ' · Voorraad nog niet bijgewerkt' : ''}</summary
 			>
 			{#each row.history as event (event.id)}<p>
 					{formatTime(event.changedAt)} · DHL · {labels[event.status]} · {event.changedBy}
@@ -115,6 +116,7 @@
 {#each lines as line (JSON.stringify([line.orderId, line.itemId]))}
 	{@const events = history(line)}
 	{@const job = line.job}
+	{@const delivered = line.CUSTOMER?.status === 'DELIVERED' && !line.CUSTOMER.failed}
 	<article
 		class="mb-4 rounded-lg border border-[var(--color-border)] bg-white p-5 {failed(line)
 			? 'border-l-4 border-l-red-600'
@@ -128,8 +130,8 @@
 		</div>
 		<ol aria-label="Route van webshop naar klant">
 			<li class="done"><strong>Webshop</strong><span>Besteld</span></li>
-			<li class:done={!!line.PRINTZ && line.PRINTZ.status !== 'PLANNED'}>
-				<strong>Magazijn</strong><span>Middelburg</span>
+			<li class:done={!!line.PRINTZ}>
+				<strong>Magazijn</strong><span>{line.PRINTZ ? 'Aangemeld bij DHL' : 'Niet bevestigd'}</span>
 			</li>
 			{@render leg(line.PRINTZ)}
 			<li
@@ -137,15 +139,15 @@
 				class:active={!!job && job.status !== 'READY_TO_SHIP'}
 				class:failed={job?.status === 'FAILED'}
 			>
-				<strong>Printz</strong><span>{job ? printLabels[job.status] : 'Onbekend'}</span>
+				<strong>Printz</strong><span
+					>{job ? printLabels[job.status] : 'Ontvangst niet bevestigd'}</span
+				>
 				{#if job?.status === 'FAILED'}<small>Laatste stap: {previousStep(job.statusHistory)}</small
 					>{/if}
 			</li>
 			{@render leg(line.CUSTOMER)}
-			<li class:done={line.CUSTOMER?.status === 'DELIVERED'}>
-				<strong>Klant</strong><span
-					>{line.CUSTOMER?.status === 'DELIVERED' ? 'Ontvangen bij klant' : 'Niet bevestigd'}</span
-				>
+			<li class:done={delivered}>
+				<strong>Klant</strong><span>{delivered ? 'Ontvangen bij klant' : 'Niet bevestigd'}</span>
 			</li>
 		</ol>
 		<details class="border-t border-[var(--color-border)] pt-3 text-sm">
