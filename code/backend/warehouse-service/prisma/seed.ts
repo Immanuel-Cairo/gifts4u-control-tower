@@ -26,17 +26,61 @@ async function main() {
     // History wordt via onDelete: Cascade automatisch mee verwijdered
     await prisma.blankProduct.deleteMany();
 
-    await prisma.blankProduct.create({
-        data: {
-            sku: 'MUG-WHITE-330',
-            name: 'Filler',
-            price: 10.30,
-            stockQuantity: 100,
-            status: 'AVAILABLE'
-        },
-    });
-
-    let created = 1;
+    // await prisma.blankProduct.create({
+    //     data: {
+    //         sku: 'MUG-WHITE-330',
+    //         name: 'Filler',
+    //         price: 10.30,
+    //         stockQuantity: 100,
+    //         status: 'AVAILABLE'
+    //     },
+    // });
+    // await prisma.blankProduct.create({
+    //     data: {
+    //         sku: 'TSHIRT-BLACK-M',
+    //         name: 'Filler',
+    //         price: 15,
+    //         stockQuantity: 75,
+    //         status: 'AVAILABLE'
+    //     },
+    // });
+    // await prisma.blankProduct.create({
+    //     data: {
+    //         sku: 'TEDDYBEAR-BROWN-S',
+    //         name: 'Filler',
+    //         price: 12.75,
+    //         stockQuantity: 50,
+    //         status: 'AVAILABLE'
+    //     },
+    // });
+    // await prisma.blankProduct.create({
+    //     data: {
+    //         sku: 'DECCUSHION-PINK-M',
+    //         name: 'Filler',
+    //         price: 11.35,
+    //         stockQuantity: 65,
+    //         status: 'AVAILABLE'
+    //     },
+    // });
+    // await prisma.blankProduct.create({
+    //     data: {
+    //         sku: 'DUVETCOVER-WHITE-M',
+    //         name: 'Filler',
+    //         price: 19.25,
+    //         stockQuantity: 80,
+    //         status: 'AVAILABLE'
+    //     },
+    // });
+    // await prisma.blankProduct.create({
+    //     data: {
+    //         sku: 'PHONECASE-BLACK-S',
+    //         name: 'Filler',
+    //         price: 22,
+    //         stockQuantity: 45,
+    //         status: 'AVAILABLE'
+    //     },
+    // });
+    let created = 0;
     for (const product of CATALOG) {
         for (const size of product.sizes) {
             for (const color of product.colors) {

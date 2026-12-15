@@ -1,7 +1,7 @@
 import { createProxyMiddleware, fixRequestBody } from 'http-proxy-middleware';
 import type { ServerResponse } from 'http';
 
-const target = process.env.WAREHOUSE_SERVICE_URL || 'http://localhost:4004';
+const target = process.env.WAREHOUSE_SERVICE_URL || 'http://localhost:4005';
 
 export const WAREHOUSE_PATHS = ['/magazijn'];
 

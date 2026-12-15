@@ -22,7 +22,7 @@ app.get('/health', (_req, res) => {
         environment: NODE_ENV,
         upstreams: {
             printzService: process.env.PRINTZ_SERVICE_URL || 'http://localhost:4000',
-            warehouseService: process.env.WAREHOUSE_SERVICE_URL || 'http://localhost:4004',
+            warehouseService: process.env.WAREHOUSE_SERVICE_URL || 'http://localhost:4005',
             authService: process.env.AUTH_SERVICE_URL || 'http://localhost:4001',
         },
     });
@@ -40,7 +40,7 @@ app.use(errorHandler);
 
 app.listen(PORT, () => {
     const printzServiceUrl = process.env.PRINTZ_SERVICE_URL || 'http://localhost:4000';
-    const warehouseServiceUrl = process.env.WAREHOUSE_SERVICE_URL || 'http://localhost:4004';
+    const warehouseServiceUrl = process.env.WAREHOUSE_SERVICE_URL || 'http://localhost:4005';
     const authUrl = process.env.AUTH_SERVICE_URL || 'http://localhost:4001';
     console.log(`API gateway running at http://localhost:${PORT}`);
     console.log(`Environment: ${NODE_ENV}`);

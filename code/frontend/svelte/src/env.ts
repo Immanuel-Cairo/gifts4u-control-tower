@@ -7,5 +7,8 @@ export const variables = defineEnvVars({
 	},
 	HONGKONG_SERVICE_API_URL: {
 		schema: (value) => value ?? 'http://localhost:4004'
-	}
+	},
+	MAGAZIJN_SERVICE_API_URL: {
+		schema: (value) => value ?? 'http://localhost:4005'
+	},
 });
