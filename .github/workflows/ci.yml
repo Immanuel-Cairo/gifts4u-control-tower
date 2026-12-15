@@ -40,22 +40,6 @@ jobs:
 
       - run: npm test
 
-  dhl-handover:
-    runs-on: ubuntu-latest
-    env:
-      DATABASE_URL: file:/tmp/ci.sqlite
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 24
-      - working-directory: code/backend
-        run: |
-          for service in warehouse printz hongkong dhl; do
-            (cd "$service-service" && npm ci && npm run build)
-          done
-          node --test tests/dhl-handover.test.mjs
-
   gateway:
     runs-on: ubuntu-latest
     defaults:
@@ -81,5 +65,5 @@ jobs:
           node-version: 24
       - run: npm ci
       - run: npm run check
-      - run: npx eslint src/routes/+layout.svelte src/routes/+page.svelte src/routes/dhl src/lib/DTO/transportDTO.ts src/lib/server/transports.ts src/routes/controle-tower/orders src/routes/api/checkout src/routes/winkelwagen/+page.svelte src/lib/order.ts
+      - run: npx eslint src/routes/+layout.svelte src/routes/+page.svelte src/routes/dhl src/lib/DTO/transportDTO.ts src/lib/server/transports.ts
       - run: npm run build

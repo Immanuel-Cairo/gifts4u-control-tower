@@ -66,10 +66,19 @@ it('persists a shipment across reconnects and repeated migration deployment', as
 it('keeps equal SKUs separate and releases the customer leg only once', async () => {
   const service = new TransportService(client);
   const job = { orderId: 'WEB-1', itemId: 'WEB-1-1', sku: 'MOK', status: 'RECEIVED' };
-  await service.register(job, 'PRINTZ');
-  await service.register({ ...job, itemId: 'WEB-1-2' }, 'PRINTZ');
+  await service.syncPrints([job, { ...job, itemId: 'WEB-1-2' }]);
   expect(await client.transport.count()).toBe(2);
   const ready = { ...job, status: 'READY_TO_SHIP' };
+  await service.syncPrints([ready]);
+  expect(await client.transport.count()).toBe(2);
+  const inbound = await client.transport.findFirstOrThrow({ where: { itemId: job.itemId } });
+  await service.change(inbound.id, 0, 'DELIVERED', 'Kim');
+  await service.change(inbound.id, 1, 'FAILED', 'Kim');
+  await service.syncPrints([ready]);
+  expect(await client.transport.count()).toBe(2);
+  await service.change(inbound.id, 2, 'DELIVERED', 'Kim');
+  await service.syncPrints([job]);
+  expect(await client.transport.count()).toBe(2);
   await service.syncPrints([ready, ready, job]);
   expect(await client.transport.count()).toBe(3);
   const row = await client.transport.findFirstOrThrow({ where: { leg: 'CUSTOMER' } });
@@ -94,7 +103,7 @@ it('keeps equal SKUs separate and releases the customer leg only once', async ()
 it('allows direct status selection and corrections without losing the audit trail', async () => {
   const service = new TransportService(client);
   const { id } = await client.transport.create({
-    data: { orderId: 'WEB-EDIT', itemId: 'WEB-EDIT-1', sku: 'MOK', leg: 'CUSTOMER' },
+    data: { orderId: 'WEB-EDIT', itemId: 'WEB-EDIT-1', sku: 'MOK', leg: 'PRINTZ' },
   });
   const statuses = ['DELIVERED', 'SENT', 'FAILED', 'SENT', 'PLANNED'];
   for (const [version, status] of statuses.entries()) {
@@ -131,51 +140,30 @@ it('rejects empty names and keeps import separate from webshop lines', async () 
   }
 });
 
-it('keeps customer tracking and history visible when Printz goes offline', async () => {
+it('synchronizes without a page visit and recovers when Printz comes back', async () => {
   const service = new TransportService(client);
-  const job = {
-    orderId: 'WEB-CT',
-    itemId: 'CT-1',
-    sku: '02 M W',
-    status: 'READY_TO_SHIP',
-  };
+  const job = { orderId: 'WEB-SYNC', itemId: 'SYNC-1', sku: 'MOK', status: 'RECEIVED' };
+  const lot = { shipmentReference: 'HK-SYNC', lines: [{ id: 'SYNC-1', sku: 'MOK' }] };
   const source = vi.fn(async (url: string) =>
-    Response.json({ data: url.includes('/printz?') ? [job] : [] }),
+    Response.json({ data: url.includes('/printz?view=transport') ? [job] : [lot] }),
   );
   vi.stubGlobal('fetch', source);
   try {
-    const first = await service.overview();
-    const row = first.data.find((item) => item.orderId === job.orderId && item.leg === 'CUSTOMER')!;
-    await service.change(row.id, row.version, 'RECEIVED', 'Noor');
-    source.mockRejectedValueOnce(new Error('Printz unavailable'));
-    const snapshot = await service.overview();
-    expect(snapshot.meta.unavailable).toEqual(['Printz']);
-    expect(snapshot.data.find((item) => item.id === row.id)).toMatchObject({
-      trackingNumber: row.trackingNumber,
+    source.mockRejectedValueOnce(new Error('Offline'));
+    expect(await service.synchronize()).toEqual(['Printz']);
+    const where = { itemId: job.itemId };
+    const imported = await client.transport.findFirstOrThrow({ where });
+    expect(imported.leg).toBe('IMPORT');
+    await service.change(imported.id, 0, 'RECEIVED', 'Noor');
+    expect(await service.synchronize()).toEqual([]);
+    await service.synchronize();
+    expect(await client.transport.count({ where })).toBe(2);
+    const { data } = await service.overview();
+    expect(data.find((row) => row.id === imported.id)).toMatchObject({
       status: 'RECEIVED',
-      history: [{ changedBy: 'Noor', status: 'RECEIVED' }],
+      history: [{ changedBy: 'Noor' }],
     });
-  } finally {
-    vi.unstubAllGlobals();
-  }
-});
-
-it('retries an unacknowledged delivery without duplicating its status or sending designs', async () => {
-  const service = new TransportService(client);
-  const line = { orderId: 'WEB-RETRY', itemId: 'WEB-RETRY-1', sku: 'MOK', quantity: 3 };
-  const { id } = await service.register(line, 'PRINTZ');
-  const notify = vi.fn().mockRejectedValueOnce(new Error('Offline')).mockResolvedValue(new Response());
-  vi.stubGlobal('fetch', notify);
-  try {
-    expect(await service.change(id, 0, 'FAILED', 'Kim')).toBe(200);
-    expect(notify).not.toHaveBeenCalled();
-    expect(await service.change(id, 1, 'DELIVERED', 'Kim')).toBe(200);
-    expect(await service.change(id, 1, 'DELIVERED', 'Kim')).toBe(409);
-    await service.retryReceipts();
-    await service.retryReceipts();
-    expect(notify).toHaveBeenCalledTimes(2);
-    expect(JSON.parse(notify.mock.calls[1][1].body)).toEqual(line);
-    expect(await client.transportChange.count({ where: { transportId: id } })).toBe(2);
+    expect(data.find((row) => row.orderId === job.orderId)?.leg).toBe('PRINTZ');
   } finally {
     vi.unstubAllGlobals();
   }

@@ -2,9 +2,6 @@
 set -e
 
 echo "Running database migrations..."
-case "$DATABASE_URL" in
-  file:*) touch "${DATABASE_URL#file:}" ;;
-esac
 npx prisma migrate deploy
 
 # Opt-in: SEED_DATABASE=true replaces all cars with the sample data on every start

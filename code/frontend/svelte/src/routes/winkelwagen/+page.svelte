@@ -152,13 +152,17 @@
 							<div class="flex flex-wrap items-center justify-between gap-2">
 								<span class="font-mono text-sm">{line.sku}</span>
 								<span
-									class="rounded-full px-3 py-1 text-xs font-medium {line.dispatched
+									class="rounded-full px-3 py-1 text-xs font-medium {line.printJobId
 										? 'bg-green-100 text-green-800'
 										: line.inStock
 											? 'bg-amber-100 text-amber-800'
 											: 'bg-red-100 text-red-700'}"
 								>
-									{line.message}
+									{line.printJobId
+										? 'Printverzoek aangemaakt'
+										: line.inStock
+											? 'Printverzoek mislukt'
+											: 'Niet op voorraad'}
 								</span>
 							</div>
 						</li>

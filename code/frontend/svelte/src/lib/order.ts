@@ -12,7 +12,7 @@ export type CheckoutLineResult = {
 	/** Actuele voorraad uit het magazijn, of null als die onbekend is. */
 	available: number | null;
 	message: string;
-	dispatched?: boolean;
+	printJobId?: string;
 };
 
 export type CheckoutResult = {

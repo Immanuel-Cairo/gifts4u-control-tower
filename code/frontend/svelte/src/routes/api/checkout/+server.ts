@@ -14,6 +14,10 @@ type StockResponse = {
 	data?: { sku: string; stockQuantity: number; status: string; available: boolean };
 };
 
+type PrintResponse = {
+	data?: { id: string; status: string };
+};
+
 function isValidLine(line: unknown): line is OrderLine {
 	const candidate = line as Partial<OrderLine> | null;
 	return (
@@ -27,7 +31,7 @@ function isValidLine(line: unknown): line is OrderLine {
 
 /**
  * Demo-afrekenflow: per regel eerst een voorraadcheck bij het magazijn en
- * daarna het ontwerp bij Printz klaarzetten en het magazijn laten verzenden.
+ * daarna, alleen bij voldoende voorraad, een printverzoek bij Printz.
  */
 export const POST: RequestHandler = async ({ request, fetch }) => {
 	const body = (await request.json().catch(() => null)) as { lines?: unknown } | null;
@@ -67,7 +71,9 @@ export const POST: RequestHandler = async ({ request, fetch }) => {
 				inStock: false,
 				available,
 				message:
-					available > 0 ? `Niet genoeg voorraad (${available} beschikbaar).` : 'Niet op voorraad.'
+					available > 0
+						? `Niet genoeg voorraad (${available} beschikbaar).`
+						: 'Niet op voorraad — geen printverzoek verstuurd.'
 			});
 			continue;
 		}
@@ -92,23 +98,14 @@ export const POST: RequestHandler = async ({ request, fetch }) => {
 			continue;
 		}
 
-		const dispatch = await api(fetch, '/magazijn/dispatch', {
-			method: 'POST',
-			body: JSON.stringify({ orderId, itemId, sku: line.sku, quantity: line.quantity })
-		}).catch(() => null);
+		const print = (await printResponse.json()) as PrintResponse;
 		results.push({
 			sku: line.sku,
 			quantity: line.quantity,
-			inStock: dispatch?.status !== 409,
+			inStock: true,
 			available,
-			message: dispatch?.ok
-				? dispatch.status === 202
-					? 'Wacht op aanmelding bij DHL'
-					: 'Aangemeld bij DHL'
-				: dispatch?.status === 409
-					? 'Voorraad of orderregel gewijzigd'
-					: 'Aanmelding bij magazijn niet bevestigd',
-			dispatched: dispatch?.status === 201
+			message: `Printverzoek verstuurd (${print.data?.status ?? 'RECEIVED'}).`,
+			printJobId: print.data?.id
 		});
 	}
 

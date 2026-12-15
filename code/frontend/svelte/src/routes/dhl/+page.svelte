@@ -27,7 +27,7 @@
 		<div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-6 py-6">
 			<a href="/dhl"><img src="/dhl.svg" alt="DHL" width="146" height="32" /></a>
 			<nav class="flex flex-wrap items-center gap-6 text-sm font-bold">
-				<a href="/dhl">Zendingen</a><a href="/controle-tower/orders">Control Tower ↗</a>
+				<a href="/dhl">Zendingen</a><a href="/controle-tower/prints">Control Tower ↗</a>
 				{#if data.employee}<form method="POST" action="?/switch">
 						<button class="cursor-pointer hover:underline">{data.employee} · Wisselen</button>
 					</form>{/if}
@@ -149,15 +149,6 @@
 								<button class="primary">Opslaan</button>
 							</form>
 						</div>
-						{#if row.status === 'DELIVERED' && row.leg !== 'CUSTOMER' && !row.pendingReceipt}
-							<p class="mt-3 text-xs text-gray-600">
-								Ontvangst verwerkt. Een correctie draait de voorraadboeking of printopdracht niet
-								terug.
-							</p>
-						{/if}
-						{#if row.pendingReceipt}<p role="status" class="mt-4 text-amber-800">
-								Ontvangst bij {routes[row.leg][1]} nog niet bevestigd. DHL probeert het opnieuw.
-							</p>{/if}
 						{#if row.failed}<p class="mt-4 font-bold text-red-700">
 								Fout gemeld · laatst bevestigd: {labels[row.status]}
 							</p>{/if}

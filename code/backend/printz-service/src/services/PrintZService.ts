@@ -33,7 +33,7 @@ export class PrintZService {
             data: {
                 ...input,
                 statusHistory: {
-                    create: [{status: 'RECEIVED', changedById: 'DHL'}],
+                    create: [{status: 'RECEIVED', changedById: 'webshop-service'}],
                 },
             },
             ...withStatusHistory,
@@ -62,24 +62,12 @@ export class PrintZService {
             },
             ...withStatusHistory,
         });
-        if (status === 'READY_TO_SHIP') {
-            const {orderId, itemId, sku} = printJob;
-            const dhl = process.env.DHL_SERVICE_URL || 'http://localhost:4003';
-            // Bij uitval haalt DHL de verzendklare regels opnieuw op via /printz.
-            const response = await fetch(dhl + '/internal/transports', {
-                method: 'POST',
-                headers: {
-                  'Content-Type': 'application/json',
-                  ...(process.env.HANDOVER_TOKEN ? { Authorization: 'Bearer ' + process.env.HANDOVER_TOKEN } : {}),
-                },
-                body: JSON.stringify({orderId, itemId, sku, leg: 'CUSTOMER'}),
-                signal: AbortSignal.timeout(3000),
-            }).catch(() => null);
-            if (!response?.ok) console.warn('DHL-aanmelding uitgesteld', itemId);
-        }
         return {ok: true, printJob};
     }
 
+    async CreateShipment() {
+        // maak een nieuwe shipment waaneer de order klaar is om naar de klant te versturen
+    }
 }
 
 export const printZService = new PrintZService();

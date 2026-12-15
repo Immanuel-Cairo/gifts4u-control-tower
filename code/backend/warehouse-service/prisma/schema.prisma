@@ -29,18 +29,3 @@ model BlankProduct {
   @@map("blank_products")
 }
 
-
-model Dispatch {
-  itemId String @id
-  orderId String
-  sku String
-  quantity Int
-  sent Boolean @default(false)
-}
-
-model ImportReceipt {
-  itemId String @id
-  sku String
-  quantity Int
-  receivedAt DateTime @default(now())
-}
