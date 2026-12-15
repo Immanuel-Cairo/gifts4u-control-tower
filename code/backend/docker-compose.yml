@@ -7,10 +7,30 @@ services:
     environment:
       DATABASE_URL: file:/data/database.sqlite
       PORT: 4003
+      PRINTZ_SERVICE_URL: http://printz-service:4000
+      HONGKONG_SERVICE_URL: http://hongkong-service:4006
     volumes:
       - dhl-data:/data
     ports:
       - "4003:4003"
+
+  printz-service:
+    build: ./printz-service
+    environment:
+      PORT: 4000
+      DATABASE_URL: file:/data/database.sqlite
+    volumes:
+      - printz-data:/data
+
+  hongkong-service:
+    build: ./hongkong-service
+    environment:
+      PORT: 4006
+      DATABASE_URL: file:/data/database.sqlite
+    volumes:
+      - hongkong-data:/data
+    ports:
+      - "4006:4006"
 
   warehouse-service:
     build: ./warehouse-service
@@ -18,7 +38,7 @@ services:
       DATABASE_URL: file:/data/database.sqlite
       PORT: 4004
     volumes:
-      - dhl-data:/data
+      - warehouse-data:/data
     ports:
       - "4004:4004"
 
@@ -52,6 +72,9 @@ services:
     build: ./api-gateway-service
     environment:
       PORT: 3000
+      DHL_SERVICE_URL: http://dhl-service:4003
+      PRINTZ_SERVICE_URL: http://printz-service:4000
+      WAREHOUSE_SERVICE_URL: http://warehouse-service:4004
       # Service names resolve on the compose network; localhost would point at the gateway container itself
       CAR_SERVICE_URL: http://car-service:4000
       AUTH_SERVICE_URL: http://auth-service:4001
@@ -63,5 +86,8 @@ services:
 
 volumes:
   dhl-data:
+  warehouse-data:
+  printz-data:
+  hongkong-data:
   car-data:
   auth-data:

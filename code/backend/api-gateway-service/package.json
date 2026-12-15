@@ -9,6 +9,7 @@
     "build": "tsc",
     "start": "node dist/server.js",
     "type-check": "tsc --noEmit",
+    "test": "npm run build && node --test tests/*.test.mjs",
     "test:api": "node test-api.js"
   },
   "keywords": [
