@@ -2,7 +2,7 @@ import { execFileSync } from 'node:child_process';
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
-import { afterAll, beforeAll, expect, it } from 'vitest';
+import { afterAll, beforeAll, expect, it, vi } from 'vitest';
 import { createPrismaClient } from '../src/lib/prisma.js';
 
 import { TransportService } from '../src/services/TransportService.js';
@@ -69,6 +69,16 @@ it('keeps equal SKUs separate and releases the customer leg only once', async ()
   await service.syncPrints([job, { ...job, itemId: 'WEB-1-2' }]);
   expect(await client.transport.count()).toBe(2);
   const ready = { ...job, status: 'READY_TO_SHIP' };
+  await service.syncPrints([ready]);
+  expect(await client.transport.count()).toBe(2);
+  const inbound = await client.transport.findFirstOrThrow({ where: { itemId: job.itemId } });
+  await service.change(inbound.id, 0, 'DELIVERED', 'Kim');
+  await service.change(inbound.id, 1, 'FAILED', 'Kim');
+  await service.syncPrints([ready]);
+  expect(await client.transport.count()).toBe(2);
+  await service.change(inbound.id, 2, 'DELIVERED', 'Kim');
+  await service.syncPrints([job]);
+  expect(await client.transport.count()).toBe(2);
   await service.syncPrints([ready, ready, job]);
   expect(await client.transport.count()).toBe(3);
   const row = await client.transport.findFirstOrThrow({ where: { leg: 'CUSTOMER' } });
@@ -127,5 +137,34 @@ it('rejects empty names and keeps import separate from webshop lines', async () 
     expect(await client.transportChange.count({ where: { transportId: row.id } })).toBe(0);
   } finally {
     server.close();
+  }
+});
+
+it('synchronizes without a page visit and recovers when Printz comes back', async () => {
+  const service = new TransportService(client);
+  const job = { orderId: 'WEB-SYNC', itemId: 'SYNC-1', sku: 'MOK', status: 'RECEIVED' };
+  const lot = { shipmentReference: 'HK-SYNC', lines: [{ id: 'SYNC-1', sku: 'MOK' }] };
+  const source = vi.fn(async (url: string) =>
+    Response.json({ data: url.includes('/printz?view=transport') ? [job] : [lot] }),
+  );
+  vi.stubGlobal('fetch', source);
+  try {
+    source.mockRejectedValueOnce(new Error('Offline'));
+    expect(await service.synchronize()).toEqual(['Printz']);
+    const where = { itemId: job.itemId };
+    const imported = await client.transport.findFirstOrThrow({ where });
+    expect(imported.leg).toBe('IMPORT');
+    await service.change(imported.id, 0, 'RECEIVED', 'Noor');
+    expect(await service.synchronize()).toEqual([]);
+    await service.synchronize();
+    expect(await client.transport.count({ where })).toBe(2);
+    const { data } = await service.overview();
+    expect(data.find((row) => row.id === imported.id)).toMatchObject({
+      status: 'RECEIVED',
+      history: [{ changedBy: 'Noor' }],
+    });
+    expect(data.find((row) => row.orderId === job.orderId)?.leg).toBe('PRINTZ');
+  } finally {
+    vi.unstubAllGlobals();
   }
 });

@@ -20,17 +20,19 @@ export class TransportService {
     if (![orderId, itemId, sku].every((value) => typeof value === 'string' && value.trim())) {
       throw new Error('Onvolledige orderregel');
     }
-    await this.db.transport.upsert({
+    return this.db.transport.upsert({
       where: { orderId_itemId_leg: { orderId, itemId, leg } },
       create: { orderId, itemId, sku, leg },
-      update: { sku },
+      update: {},
     });
   }
 
   async syncPrints(jobs: PrintJob[]) {
     for (const job of jobs) {
-      await this.register(job, 'PRINTZ');
-      if (job.status === 'READY_TO_SHIP') await this.register(job, 'CUSTOMER');
+      const inbound = await this.register(job, 'PRINTZ');
+      if (job.status === 'READY_TO_SHIP' && inbound.status === 'DELIVERED' && !inbound.failed) {
+        await this.register(job, 'CUSTOMER');
+      }
     }
   }
 
@@ -45,16 +47,20 @@ export class TransportService {
     }
   }
 
-  async overview() {
+  async synchronize() {
     const printz = process.env.PRINTZ_SERVICE_URL || 'http://localhost:4000';
     const hongkong = process.env.HONGKONG_SERVICE_URL || 'http://localhost:4006';
     const sources = await Promise.allSettled([
       readSource<PrintJob>(printz + '/printz?view=transport').then((jobs) => this.syncPrints(jobs)),
       readSource<Lot>(hongkong + '/import/shipments').then((lots) => this.syncImports(lots)),
     ]);
-    const unavailable = ['Printz', 'Import'].filter(
+    return ['Printz', 'Import'].filter(
       (_, index) => sources[index].status === 'rejected',
     );
+  }
+
+  async overview() {
+    const unavailable = await this.synchronize();
     const rows = await this.db.transport.findMany({
       orderBy: { id: 'desc' },
       include: { history: { orderBy: { id: 'asc' } } },
