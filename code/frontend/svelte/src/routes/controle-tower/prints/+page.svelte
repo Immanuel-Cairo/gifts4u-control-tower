@@ -79,8 +79,14 @@
 		const stepStart = reachedAt(job, step.status);
 		const minutes =
 			failedAt && stepStart ? Math.round((Date.parse(failedAt) - Date.parse(stepStart)) / 60000) : null;
-		const changedBy = job.statusHistory.findLast((entry) => entry.status === 'FAILED')?.changedById;
-		return { step: labels[step.status], failedAt, minutes, changedBy };
+		const failedEntry = job.statusHistory.findLast((entry) => entry.status === 'FAILED');
+		return {
+			step: labels[step.status],
+			failedAt,
+			minutes,
+			changedBy: failedEntry?.changedById,
+			description: failedEntry?.description
+		};
 	}
 
 	function formatDate(value: string | null): string {
@@ -181,6 +187,9 @@
 							<span class="font-semibold">Mislukt tijdens {info.step.toLowerCase()}</span>
 							op {formatDate(info.failedAt)}{#if info.minutes !== null}, {formatDuration(info.minutes)} na de start van die stap{/if}{#if info.changedBy}. Gemeld door {info.changedBy}{/if}.
 						</p>
+						{#if info.description}
+							<p class="mt-1 text-sm whitespace-pre-wrap text-[var(--color-ink)]">{info.description}</p>
+						{/if}
 					{/if}
 
 					<details class="mt-2 text-xs md:ml-[13rem] md:pl-4">
@@ -193,7 +202,8 @@
 									<tr class={entry.status === 'FAILED' ? 'font-semibold text-red-700' : ''}>
 										<td class="py-0.5 pr-4">{labels[entry.status]}</td>
 										<td class="py-0.5 pr-4 text-[var(--color-muted)]">{formatDate(entry.changedAt)}</td>
-										<td class="py-0.5 text-[var(--color-muted)]">{entry.changedById}</td>
+										<td class="py-0.5 pr-4 text-[var(--color-muted)]">{entry.changedById}</td>
+										<td class="py-0.5">{entry.description ?? ''}</td>
 									</tr>
 								{/each}
 							</tbody>
