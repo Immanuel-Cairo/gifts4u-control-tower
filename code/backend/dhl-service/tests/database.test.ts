@@ -5,6 +5,10 @@ import { join, resolve } from 'node:path';
 import { afterAll, beforeAll, expect, it } from 'vitest';
 import { createPrismaClient } from '../src/lib/prisma.js';
 
+import { TransportService } from '../src/services/TransportService.js';
+import { createApp } from '../src/app.js';
+import { once } from 'node:events';
+
 let directory: string;
 let client: ReturnType<typeof createPrismaClient>;
 let databaseUrl: string;
@@ -15,11 +19,15 @@ function deployMigrations() {
     stdio: 'pipe',
     timeout: 10000,
   });
-  execFileSync(process.execPath, [resolve('node_modules/prisma/build/index.js'), 'migrate', 'deploy'], {
-    env: { ...process.env, DATABASE_URL: databaseUrl },
-    stdio: 'pipe',
-    timeout: 60000,
-  });
+  execFileSync(
+    process.execPath,
+    [resolve('node_modules/prisma/build/index.js'), 'migrate', 'deploy'],
+    {
+      env: { ...process.env, DATABASE_URL: databaseUrl },
+      stdio: 'pipe',
+      timeout: 60000,
+    },
+  );
 }
 
 beforeAll(async () => {
@@ -54,3 +62,70 @@ it('persists a shipment across reconnects and repeated migration deployment', as
   expect(restored).toEqual(shipment);
   expect(await client.shipment.count()).toBe(1);
 }, 60000);
+
+it('keeps equal SKUs separate and releases the customer leg only once', async () => {
+  const service = new TransportService(client);
+  const job = { orderId: 'WEB-1', itemId: 'WEB-1-1', sku: 'MOK', status: 'RECEIVED' };
+  await service.syncPrints([job, { ...job, itemId: 'WEB-1-2' }]);
+  expect(await client.transport.count()).toBe(2);
+  const ready = { ...job, status: 'READY_TO_SHIP' };
+  await service.syncPrints([ready, ready, job]);
+  expect(await client.transport.count()).toBe(3);
+  const row = await client.transport.findFirstOrThrow({ where: { leg: 'CUSTOMER' } });
+  expect(row.itemId).toBe(job.itemId);
+  expect(await service.change(row.id, 0, 'RECEIVED', 'Sam')).toBe(200);
+  expect(await service.change(row.id, 0, 'RECEIVED', 'Sam')).toBe(409);
+  expect(await service.change(row.id, 1, 'FAILED', 'Kim')).toBe(200);
+  expect(await client.transport.findUnique({ where: { id: row.id } })).toMatchObject({
+    status: 'RECEIVED',
+    failed: true,
+  });
+  expect(await service.change(row.id, 2, 'SENT', 'Kim')).toBe(200);
+  expect(await service.change(row.id, 3, 'DELIVERED', 'Kim')).toBe(200);
+  expect(await service.change(row.id, 4, 'DELIVERED', 'Sam')).toBe(409);
+  const changes = await client.transportChange.findMany({
+    where: { transportId: row.id },
+    orderBy: { id: 'asc' },
+  });
+  expect(changes.map((change) => change.changedBy)).toEqual(['Sam', 'Kim', 'Kim', 'Kim']);
+});
+
+it('allows direct status selection and corrections without losing the audit trail', async () => {
+  const service = new TransportService(client);
+  const { id } = await client.transport.create({
+    data: { orderId: 'WEB-EDIT', itemId: 'WEB-EDIT-1', sku: 'MOK', leg: 'PRINTZ' },
+  });
+  const statuses = ['DELIVERED', 'SENT', 'FAILED', 'SENT', 'PLANNED'];
+  for (const [version, status] of statuses.entries()) {
+    expect(await service.change(id, version, status, 'Noor')).toBe(200);
+  }
+  expect(await service.change(id, 1, 'RECEIVED', 'Sam')).toBe(409);
+  const row = await client.transport.findUniqueOrThrow({
+    where: { id },
+    include: { history: { orderBy: { id: 'asc' } } },
+  });
+  expect(row).toMatchObject({ status: 'PLANNED', failed: false, version: 5 });
+  expect(row.history.map((change) => change.status)).toEqual(statuses);
+});
+
+it('rejects empty names and keeps import separate from webshop lines', async () => {
+  const service = new TransportService(client);
+  await service.syncImports([{ shipmentReference: 'HK-1', lines: [{ id: '1', sku: 'MOK' }] }]);
+  const row = await client.transport.findFirstOrThrow({ where: { leg: 'IMPORT' } });
+  const server = createApp(client).listen(0, '127.0.0.1');
+  try {
+    await once(server, 'listening');
+    const address = server.address();
+    if (!address || typeof address === 'string') throw new Error('No port');
+    const url = 'http://127.0.0.1:' + address.port + '/dhl/shipments/' + row.id + '/status';
+    const response = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ changedBy: '  ', status: 'RECEIVED', version: 0 }),
+    });
+    expect(response.status).toBe(400);
+    expect(await client.transportChange.count({ where: { transportId: row.id } })).toBe(0);
+  } finally {
+    server.close();
+  }
+});

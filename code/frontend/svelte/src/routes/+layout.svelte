@@ -17,23 +17,27 @@
 	});
 </script>
 
-<div class="flex min-h-screen flex-col bg-[var(--color-background)] text-[var(--color-ink)]">
-	<header class="border-b border-[var(--color-border)] bg-white">
-		{#if controlTower}
-			<NavBar
-				activePath={page.url.pathname}
-				links={controlTowerLinks}
-				homeHref="/controle-tower/prints"
-				subtitle="Control Tower"
-			/>
-		{:else}
-			<NavBar activePath={page.url.pathname} />
-		{/if}
-	</header>
-	<main class="mx-auto w-full max-w-5xl flex-1 px-4 py-8">
-		{@render children()}
-	</main>
-	<footer class="mt-10 bg-[var(--color-ink)] px-4 py-8 text-center text-sm text-[#faf8f5]">
-		<div class="mx-auto max-w-5xl">GIFTS-4-U · Gepersonaliseerde cadeaus</div>
-	</footer>
-</div>
+{#if page.url.pathname === '/dhl'}
+	<main>{@render children()}</main>
+{:else}
+	<div class="flex min-h-screen flex-col bg-[var(--color-background)] text-[var(--color-ink)]">
+		<header class="border-b border-[var(--color-border)] bg-white">
+			{#if controlTower}
+				<NavBar
+					activePath={page.url.pathname}
+					links={controlTowerLinks}
+					homeHref="/controle-tower/prints"
+					subtitle="Control Tower"
+				/>
+			{:else}
+				<NavBar activePath={page.url.pathname} />
+			{/if}
+		</header>
+		<main class="mx-auto w-full max-w-5xl flex-1 px-4 py-8">
+			{@render children()}
+		</main>
+		<footer class="mt-10 bg-[var(--color-ink)] px-4 py-8 text-center text-sm text-[#faf8f5]">
+			<div class="mx-auto max-w-5xl">GIFTS-4-U · Gepersonaliseerde cadeaus</div>
+		</footer>
+	</div>
+{/if}
