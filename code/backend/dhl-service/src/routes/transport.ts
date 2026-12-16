@@ -32,7 +32,9 @@ export function transportRouter(db: PrismaClient) {
     try {
       const code = await service.change(id, version, status, changedBy.trim());
       if (code === 200) res.json({ data: { id, status } });
-      else
+      else if (code === 422) {
+        res.status(422).json({ error: { message: 'Bevestig eerst de ophaling via Ontvangen door DHL.' } });
+      } else
         res
           .status(code)
           .json({

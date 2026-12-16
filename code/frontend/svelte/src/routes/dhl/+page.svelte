@@ -139,10 +139,15 @@
 								>
 									<option value="">{labels[current]} · Wijzigen</option>
 									{#each statuses as status (status)}
-										<option value={status} disabled={status === current}>
-											{status === 'DELIVERED' && row.leg === 'CUSTOMER'
-												? 'Ontvangen bij klant'
-												: labels[status]}
+										<option
+											value={status}
+											disabled={status === current || (status === 'SENT' && !row.pickupConfirmed)}
+										>
+											{status === 'SENT' && !row.pickupConfirmed
+												? 'Verzonden · eerst ontvangst bevestigen'
+												: status === 'DELIVERED' && row.leg === 'CUSTOMER'
+													? 'Ontvangen bij klant'
+													: labels[status]}
 										</option>
 									{/each}
 								</select>
