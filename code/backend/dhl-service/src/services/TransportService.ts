@@ -12,6 +12,14 @@ async function readSource<T>(url: string): Promise<T[]> {
   return data;
 }
 
+// Terugzetten naar Aangemeld maakt de eerdere ophaalbevestiging ongeldig.
+function pickupConfirmed(history: { status: string }[]) {
+  const last = [...history].reverse().find(
+    ({ status }) => status === 'RECEIVED' || status === 'PLANNED',
+  );
+  return last?.status === 'RECEIVED';
+}
+
 export class TransportService {
   constructor(private readonly db: PrismaClient) {}
 
@@ -67,15 +75,21 @@ export class TransportService {
     });
     const data = rows.map((row) => ({
       ...row,
+      pickupConfirmed: pickupConfirmed(row.history),
+      history: row.history.map((event) => ({ ...event, source: 'DHL' })),
       trackingNumber: 'JJD' + String(row.id).padStart(15, '0'),
     }));
     return { data, meta: { count: data.length, unavailable } };
   }
 
   async change(id: number, version: number, status: string, changedBy: string) {
-    const row = await this.db.transport.findUnique({ where: { id } });
+    const row = await this.db.transport.findUnique({
+      where: { id },
+      include: { history: { orderBy: { id: 'asc' }, select: { status: true } } },
+    });
     if (!row) return 404;
     if (row.version !== version) return 409;
+    if (status === 'SENT' && !pickupConfirmed(row.history)) return 422;
     const failed = status === 'FAILED';
     if (failed ? row.failed : !row.failed && row.status === status) return 409;
 

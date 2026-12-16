@@ -20,6 +20,7 @@ export type Transport = {
 	leg: keyof typeof routes;
 	status: (typeof phases)[number];
 	failed: boolean;
+	pickupConfirmed: boolean;
 	version: number;
 	history: { id: number; status: keyof typeof labels; changedBy: string; changedAt: string }[];
 };
