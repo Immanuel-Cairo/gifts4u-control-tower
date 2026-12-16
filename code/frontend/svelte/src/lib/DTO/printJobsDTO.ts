@@ -21,6 +21,7 @@ export interface PrintJobStatusHistoryDTO {
 	status: PrintJobStatus;
 	changedAt: string;
 	changedById: string;
+	description: string | null;
 }
 
 // Vorm van het antwoord van GET /printz.

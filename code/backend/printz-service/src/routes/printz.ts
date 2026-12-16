@@ -37,8 +37,8 @@ const PRINTZ_EMPLOYEE = 'Ashraf';
 
 /** Status van een printopdracht wijzigen, vanuit het formulier op de overzichtspagina of als JSON. */
 printzRouter.post('/:id/status', asyncHandler(async (req, res) => {
-    const {status} = updateStatusSchema.parse(req.body);
-    const result = await printZService.updateStatus(req.params.id, status, PRINTZ_EMPLOYEE);
+    const {status, description} = updateStatusSchema.parse(req.body);
+    const result = await printZService.updateStatus(req.params.id, status, PRINTZ_EMPLOYEE, description);
 
     if (!result.ok && result.reason === 'NOT_FOUND') {
         res.status(404).json({error: {code: 'NOT_FOUND', message: 'Printopdracht niet gevonden'}});

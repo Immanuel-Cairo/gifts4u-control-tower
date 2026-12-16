@@ -84,7 +84,8 @@ function renderFailure(job: PrintJob): string {
         : null;
 
     return `<p class="failure"><strong>Mislukt tijdens ${labels[step.status].toLowerCase()}</strong>
-        op ${formatDate(failedEntry?.changedAt)}${minutes !== null ? `, ${minutes} min na de start van die stap` : ''}${failedEntry ? `. Gemeld door ${escape(failedEntry.changedById)}` : ''}.</p>`;
+        op ${formatDate(failedEntry?.changedAt)}${minutes !== null ? `, ${minutes} min na de start van die stap` : ''}${failedEntry ? `. Gemeld door ${escape(failedEntry.changedById)}` : ''}.</p>
+        ${failedEntry?.description ? `<p class="failure-description">${escape(failedEntry.description)}</p>` : ''}`;
 }
 
 function renderHistory(job: PrintJob): string {
@@ -93,6 +94,7 @@ function renderHistory(job: PrintJob): string {
             <td>${labels[entry.status]}</td>
             <td>${formatDate(entry.changedAt)}</td>
             <td>${escape(entry.changedById)}</td>
+            <td>${entry.description ? escape(entry.description) : ''}</td>
         </tr>`).join('');
 
     return `<details><summary>Geschiedenis (${job.statusHistory.length})</summary><table>${rows}</table></details>`;
@@ -111,6 +113,8 @@ function renderStatusForm(job: PrintJob): string {
     return `<form class="status-form" method="post" action="/printz/${encodeURIComponent(job.id)}/status">
             <select name="status" aria-label="Status van ${escape(job.sku)}">${options}</select>
             <button type="submit">Opslaan</button>
+            ${job.status === 'FAILED' ? '' : `<textarea name="description" maxlength="500" rows="2" placeholder="Wat ging er mis? (optioneel)"
+                aria-label="Beschrijving van de fout bij ${escape(job.sku)}"></textarea>`}
         </form>`;
 }
 
@@ -178,7 +182,11 @@ export function renderPrintJobsPage(printJobs: PrintJob[], filter: PrintJobsFilt
         .job.failed { background: var(--red-bg); border-left: 4px solid var(--red); }
         .row { display: grid; gap: 1rem; align-items: center; }
         @media (min-width: 768px) { .row { grid-template-columns: 13rem 1fr auto; } }
-        .status-form { display: flex; gap: .5rem; }
+        .status-form { display: flex; flex-wrap: wrap; gap: .5rem; }
+        /* Het tekstvak alleen tonen als "Mislukt" gekozen is (zonder JavaScript, via :has). */
+        .status-form textarea { display: none; flex-basis: 100%; font: inherit; font-size: .875rem; padding: .375rem .5rem; border: 1px solid var(--border); border-radius: 6px; resize: vertical; }
+        .status-form:has(option[value="FAILED"]:checked) textarea { display: block; }
+        .failure-description { margin: .25rem 0 0; font-size: .875rem; color: var(--ink); white-space: pre-wrap; }
         .status-form select, .status-form button { font: inherit; font-size: .875rem; padding: .375rem .5rem; border: 1px solid var(--border); border-radius: 6px; background: #fff; color: var(--ink); }
         .status-form button { cursor: pointer; font-weight: 600; }
         .status-form button:hover { border-color: var(--ink); }
