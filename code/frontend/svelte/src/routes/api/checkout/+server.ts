@@ -4,6 +4,7 @@ import { api, errorMessage } from '#lib/server/api.ts';
 import {
 	buildOrderId,
 	buildPrintRequest,
+	buildWebshopOrder,
 	expectedDeliveryDate,
 	type CheckoutLineResult,
 	type CheckoutResult,
@@ -32,6 +33,7 @@ function isValidLine(line: unknown): line is OrderLine {
 /**
  * Demo-afrekenflow: per regel eerst een voorraadcheck bij het magazijn en
  * daarna, alleen bij voldoende voorraad, een printverzoek bij Printz.
+ * Daarna wordt de bestelling opgeslagen in de webshop-service (zodat hij terug te vinden is).
  */
 export const POST: RequestHandler = async ({ request, fetch }) => {
 	const body = (await request.json().catch(() => null)) as { lines?: unknown } | null;
@@ -42,6 +44,7 @@ export const POST: RequestHandler = async ({ request, fetch }) => {
 	}
 
 	const orderId = buildOrderId();
+	const deliveryDate = expectedDeliveryDate();
 	const results: CheckoutLineResult[] = [];
 
 	for (const [index, line] of lines.entries()) {
@@ -100,20 +103,33 @@ export const POST: RequestHandler = async ({ request, fetch }) => {
 
 		const print = (await printResponse.json()) as PrintResponse;
 		results.push({
-			sku: line.sku,
-			quantity: line.quantity,
-			inStock: true,
-			available,
-			message: `Printverzoek verstuurd (${print.data?.status ?? 'RECEIVED'}).`,
-			printJobId: print.data?.id
+				sku: line.sku,
+				quantity: line.quantity,
+				inStock: true,
+				available,
+				message: `Printverzoek verstuurd (${print.data?.status ?? 'RECEIVED'}).`,
+				printJobId: print.data?.id
 		});
 	}
 
 	const result: CheckoutResult = {
 		orderId,
-		expectedDeliveryDate: expectedDeliveryDate(),
+		expectedDeliveryDate: deliveryDate,
 		lines: results
 	};
 
+	// Bestelling opslaan in webshop-service (demo: best effort, maar met duidelijke melding)
+	const saveResponse = await api(fetch, '/webshop/orders', {
+		method: 'POST',
+		body: JSON.stringify(buildWebshopOrder(orderId, deliveryDate, lines, results))
+	}).catch(() => null);
+
+	if (!saveResponse?.ok) {
+		result.saved = false;
+		result.saveMessage = 'Bestelling verwerkt, maar opslaan in webshop-service lukte niet. Bewaar je ordernummer.';
+		return json(result, { status: 200 });
+	}
+
+	result.saved = true;
 	return json(result);
 };

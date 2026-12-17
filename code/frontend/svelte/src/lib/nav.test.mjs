@@ -2,14 +2,14 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { isActiveLink, navLinks } from './nav.ts';
 
-test('navigatie bevat de importpagina', () => {
+test('navigatie bevat de webshop-links', () => {
 	assert.deepEqual(
 		navLinks.map((link) => link.label),
-		['Home', 'Assortiment', 'Winkelwagen', 'prints', 'Import']
+		['Home', 'Assortiment', 'Winkelwagen']
 	);
 	assert.deepEqual(
 		navLinks.map((link) => link.href),
-		['/', '/assortiment', '/winkelwagen', '/controle-tower/prints', '/import']
+		['/', '/assortiment', '/winkelwagen']
 	);
 });
 
