@@ -142,6 +142,7 @@
 					{/each}
 				</ul>
 				<div class="actions">
+					<a class="shop-link" href={`/bestelling/${checkout.orderId}`}>Bestelling volgen</a>
 					<a class="shop-link secondary" href="/assortiment">Verder winkelen</a>
 				</div>
 			</div>
