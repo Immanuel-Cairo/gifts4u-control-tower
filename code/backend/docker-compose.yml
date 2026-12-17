@@ -68,6 +68,16 @@ services:
     ports:
       - "4001:4001"
 
+  webshop-service:
+    build: ./webshop-service
+    environment:
+      DATABASE_URL: file:/data/database.sqlite
+      PORT: 4002
+    volumes:
+      - webshop-data:/data
+    ports:
+      - "4002:4002"
+
   api-gateway-service:
     build: ./api-gateway-service
     environment:
@@ -75,12 +85,14 @@ services:
       DHL_SERVICE_URL: http://dhl-service:4003
       PRINTZ_SERVICE_URL: http://printz-service:4000
       WAREHOUSE_SERVICE_URL: http://warehouse-service:4004
+      WEBSHOP_SERVICE_URL: http://webshop-service:4002
       # Service names resolve on the compose network; localhost would point at the gateway container itself
       CAR_SERVICE_URL: http://car-service:4000
       AUTH_SERVICE_URL: http://auth-service:4001
     depends_on:
       - car-service
       - auth-service
+      - webshop-service
     ports:
       - "3000:3000"
 
@@ -89,5 +101,6 @@ volumes:
   warehouse-data:
   printz-data:
   hongkong-data:
+  webshop-data:
   car-data:
   auth-data:
