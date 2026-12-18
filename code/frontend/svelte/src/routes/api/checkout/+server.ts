@@ -1,6 +1,7 @@
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
 import { api, errorMessage } from '#lib/server/api.ts';
+import { checkoutErrorMessage, printFailureMessage, stockFailureMessage } from '#lib/checkout-messages.ts';
 import {
 	buildOrderId,
 	buildPrintRequest,
@@ -40,7 +41,7 @@ export const POST: RequestHandler = async ({ request, fetch }) => {
 	const lines = Array.isArray(body?.lines) ? body.lines.filter(isValidLine) : [];
 
 	if (lines.length === 0) {
-		return json({ message: 'Je winkelwagen is leeg of bevat ongeldige regels.' }, { status: 400 });
+		return json({ message: checkoutErrorMessage('winkelwagen_leeg') }, { status: 400 });
 	}
 
 	const orderId = buildOrderId();
@@ -58,7 +59,7 @@ export const POST: RequestHandler = async ({ request, fetch }) => {
 				quantity: line.quantity,
 				inStock: false,
 				available: null,
-				message: 'Voorraad onbekend — probeer het later opnieuw.'
+				message: stockFailureMessage(stockResponse?.status ?? null)
 			});
 			continue;
 		}
@@ -75,8 +76,8 @@ export const POST: RequestHandler = async ({ request, fetch }) => {
 				available,
 				message:
 					available > 0
-						? `Niet genoeg voorraad (${available} beschikbaar).`
-						: 'Niet op voorraad — geen printverzoek verstuurd.'
+						? `Niet genoeg voorraad (${available} beschikbaar). Je bestelling voor dit item is niet geplaatst.`
+						: 'Niet op voorraad. Dit item is nu niet besteld.'
 			});
 			continue;
 		}
@@ -88,15 +89,15 @@ export const POST: RequestHandler = async ({ request, fetch }) => {
 		}).catch(() => null);
 
 		if (!printResponse?.ok) {
-			const failure = printResponse
-				? errorMessage(await printResponse.json().catch(() => null), 'Printverzoek mislukt.')
-				: 'Printz is niet bereikbaar.';
+			const detail = printResponse
+				? errorMessage(await printResponse.json().catch(() => null), 'printverzoek mislukt')
+				: undefined;
 			results.push({
 				sku: line.sku,
 				quantity: line.quantity,
 				inStock: true,
 				available,
-				message: `Voorraad ok, maar printverzoek mislukt: ${failure}`
+				message: printFailureMessage(printResponse?.status ?? null, detail)
 			});
 			continue;
 		}
@@ -126,7 +127,7 @@ export const POST: RequestHandler = async ({ request, fetch }) => {
 
 	if (!saveResponse?.ok) {
 		result.saved = false;
-		result.saveMessage = 'Bestelling verwerkt, maar opslaan in webshop-service lukte niet. Bewaar je ordernummer.';
+		result.saveMessage = checkoutErrorMessage('opslag_mislukt');
 		return json(result, { status: 200 });
 	}
 
