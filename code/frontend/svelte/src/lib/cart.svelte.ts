@@ -33,6 +33,11 @@ class CartStore {
 		this.persist();
 	}
 
+	clear(): void {
+		this.lines = [];
+		this.persist();
+	}
+
 	/** Leest de eerder opgeslagen winkelwagen uit sessionStorage (browser-only). */
 	hydrate(): void {
 		if (!isBrowser) return;

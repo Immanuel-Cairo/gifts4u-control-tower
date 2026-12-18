@@ -20,10 +20,12 @@ export type CheckoutResult = {
 	/** ISO-datum (YYYY-MM-DD) van de verwachte levering. */
 	expectedDeliveryDate: string;
 	lines: CheckoutLineResult[];
+	saved?: boolean;
+	saveMessage?: string;
 };
 
 /** Ordernummer in de vorm `WEB-20261213-0001`. */
-export function buildOrderId(now = new Date(), random = Math.random): string {
+export function buildOrderId(now = new Date(), random: () => number = Math.random): string {
 	const datum = isoDate(now).replaceAll('-', '');
 	const suffix = String(Math.floor(random() * 10000)).padStart(4, '0');
 	return `WEB-${datum}-${suffix}`;
@@ -55,13 +57,38 @@ export function designUrlFor(line: Pick<OrderLine, 'photoName' | 'text'>): strin
 	return `https://demo.gifts4u.local/designs/${encodeURIComponent(label)}`;
 }
 
-/** Payload die Printz nodig heeft om één printopdracht aan te maken. */
+/** Payload die Printz nodig heeft om een printopdracht aan te maken. */
 export function buildPrintRequest(
 	orderId: string,
 	itemId: string,
 	line: Pick<OrderLine, 'sku' | 'photoName' | 'text'>
 ): { orderId: string; itemId: string; sku: string; designUrl: string } {
 	return { orderId, itemId, sku: line.sku, designUrl: designUrlFor(line) };
+}
+
+/** Payload voor webshop-service opslag. */
+export function buildWebshopOrder(
+	orderId: string,
+	deliveryDate: string,
+	lines: OrderLine[],
+	results: CheckoutLineResult[]
+) {
+	return {
+		orderNumber: orderId,
+		expectedDeliveryDate: deliveryDate,
+		lines: lines.map((line, index) => ({
+			sku: line.sku,
+			quantity: line.quantity,
+			photoName: line.photoName ?? '',
+			text: line.text ?? '',
+			printJobId: results[index]?.printJobId ?? undefined,
+			lineStatus: results[index]?.printJobId
+				? 'PRINT_REQUESTED'
+				: results[index]?.inStock
+					? 'STOCK_OK'
+					: 'OUT_OF_STOCK'
+		}))
+	};
 }
 
 function isoDate(date: Date): string {
