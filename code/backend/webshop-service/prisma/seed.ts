@@ -12,45 +12,32 @@ const WEB_SHOP_USER_ID = 'webshop-systeem';
 async function main() {
   console.log('Starting database seed...');
 
-  // Historie wordt via onDelete: Cascade automatisch mee verwijderd
   await prisma.order.deleteMany();
 
-  // B2B-order met prioriteit en beloofde leverdatum
   await prisma.order.create({
     data: {
-      orderNumber: '1001',
-      customerType: 'B2B',
-      sku: 'MUG-WHITE-330',
-      quantity: 100,
-      promisedDeliveryDate: new Date('2026-12-15T00:00:00Z'),
-      receivedAt: new Date('2026-11-27T09:00:00Z'),
-      statusHistory: {
+      orderNumber: 'WEB-DEMO-1001',
+      expectedDeliveryDate: new Date('2026-12-20T12:00:00Z'),
+      status: 'RECEIVED',
+      lines: {
         create: [
-          { status: 'RECEIVED', changedAt: new Date('2026-11-27T09:00:00Z'), changedById: WEB_SHOP_USER_ID },
+          {
+            sku: '02 M W',
+            quantity: 2,
+            photoName: 'foto.png',
+            text: 'Voor mama',
+            printJobId: 'demo-printjob-1',
+            lineStatus: 'PRINT_REQUESTED',
+          },
         ],
       },
-    },
-  });
-
-  // B2C-order met één orderregel
-  await prisma.order.create({
-    data: {
-      orderNumber: '1002',
-      customerType: 'B2C',
-      sku: 'TSHIRT-BLACK-M',
-      quantity: 1,
-      promisedDeliveryDate: new Date('2026-12-05T00:00:00Z'),
-      receivedAt: new Date('2026-11-27T10:30:00Z'),
       statusHistory: {
-        create: [
-          { status: 'RECEIVED', changedAt: new Date('2026-11-27T10:30:00Z'), changedById: WEB_SHOP_USER_ID },
-        ],
+        create: [{ status: 'RECEIVED', changedById: WEB_SHOP_USER_ID }],
       },
     },
   });
 
   console.log('Database seeded successfully.');
-  console.log('Created 2 orders.');
 }
 
 main()
