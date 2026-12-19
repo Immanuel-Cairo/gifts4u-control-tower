@@ -61,16 +61,27 @@
 			<div class="mockup">
 				<div class="mockup-product">{product.name}</div>
 				<div class="mockup-base" data-cat={product.category}>
-					{#if photoPreview}
-						<img class="mockup-photo" src={photoPreview} alt="Jouw upload" />
-					{:else}
-						<div class="mockup-placeholder">Jouw foto verschijnt hier</div>
-					{/if}
-					{#if text.trim()}
-						<div class="mockup-text">{text}</div>
-					{/if}
+					<div class="product-shape" aria-hidden="true">
+						{#if product.category === 'Mokken'}<span class="shape-label">☕ Mok</span>
+						{:else if product.category === 'T-shirts'}<span class="shape-label">👕 T-shirt</span>
+						{:else if product.category === 'Knuffels'}<span class="shape-label">🧸 Knuffel</span>
+						{:else if product.category === 'Kussens'}<span class="shape-label">🛋️ Kussen</span>
+						{:else if product.category === 'Dekbedovertrekken'}<span class="shape-label">🛏️ Dekbedovertrek</span>
+						{:else if product.category === 'Telefoonhoesjes'}<span class="shape-label">📱 Hoesje</span>
+						{:else}<span class="shape-label">{product.name}</span>{/if}
+					</div>
+					<div class="print-area">
+						{#if photoPreview}
+							<img class="mockup-photo" src={photoPreview} alt="Jouw upload preview" />
+						{:else}
+							<div class="mockup-placeholder">Upload een foto en hij verschijnt hier</div>
+						{/if}
+						{#if text.trim()}
+							<div class="mockup-text">{text}</div>
+						{/if}
+					</div>
 				</div>
-				<p class="muted small">Standaard {product.category.toLowerCase()} voorbeeld</p>
+				<p class="muted small">Live voorbeeld op een standaard {product.category.toLowerCase().replace(/en$/,'').replace(/s$/,'')}.</p>
 			</div>
 			<p class="muted small">Voorbeeldweergave (demo). Zo zie je ongeveer hoe jouw personalisatie eruitziet.</p>
 		</div>
@@ -116,10 +127,16 @@
 	.grid { display:grid; grid-template-columns: 1fr 1fr; gap:2rem; margin-top:1rem; align-items:start; }
 	.preview { background:#faf7f2; border:1px solid #e5e7eb; border-radius:16px; padding:1.25rem; }
 	.mockup { min-height:340px; border-radius:14px; background:linear-gradient(180deg,#fff,#f3efe9); border:1px dashed #d1d5db; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1rem; padding:1.5rem; position:relative; overflow:hidden; }
-	.mockup-base { width:min(320px,100%); min-height:240px; border-radius:18px; background:#f8fafc; border:2px solid #dbe3ee; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:.75rem; padding:1rem; }
-	.mockup-base[data-cat="Mokken"] { border-radius:18px 18px 28px 28px; width:240px; }
-	.mockup-base[data-cat="Knuffels"] { border-radius:50% 50% 24px 24px; width:260px; }
-	.mockup-base[data-cat="Telefoonhoesjes"] { width:180px; min-height:300px; border-radius:28px; }
+	.mockup-base { width:min(340px,100%); min-height:280px; border-radius:18px; background:#f8fafc; border:2px solid #dbe3ee; display:flex; flex-direction:column; align-items:center; justify-content:flex-start; gap:.5rem; padding:1rem; }
+	.mockup-base[data-cat="Mokken"] { border-radius:18px 18px 28px 28px; width:260px; }
+	.mockup-base[data-cat="Knuffels"] { border-radius:50% 50% 24px 24px; width:280px; }
+	.mockup-base[data-cat="Telefoonhoesjes"] { width:200px; min-height:340px; border-radius:32px; }
+	.mockup-base[data-cat="T-shirts"] { width:320px; border-radius:12px; }
+	.mockup-base[data-cat="Kussens"] { width:300px; min-height:260px; border-radius:10px; }
+	.mockup-base[data-cat="Dekbedovertrekken"] { width:320px; min-height:300px; border-radius:8px; }
+	.product-shape { font-weight:700; color:#475569; font-size:.9rem; }
+	.shape-label { display:inline-block; padding:.2rem .6rem; background:#eef2f7; border-radius:999px; }
+	.print-area { flex:1; width:100%; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:.75rem; padding:.5rem; }
 	.mockup-product { position:absolute; top:12px; left:14px; font-size:.8rem; font-weight:700; color:#6b7280; text-transform:uppercase; letter-spacing:.06em; }
 	.mockup-photo { max-width:220px; max-height:220px; object-fit:contain; border-radius:10px; box-shadow:0 8px 24px rgba(0,0,0,.12); }
 	.mockup-placeholder { width:220px; height:180px; border-radius:12px; background:#e5e7eb; color:#6b7280; display:flex; align-items:center; justify-content:center; text-align:center; padding:1rem; font-size:.9rem; }
