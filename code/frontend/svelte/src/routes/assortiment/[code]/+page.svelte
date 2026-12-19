@@ -2,6 +2,7 @@
 	import { hasPersonalization } from '../../../lib/cart';
 	import { cart } from '../../../lib/cart.svelte';
 	import { expectedDeliveryDate } from '../../../lib/order';
+	import { skuFor } from '../../../lib/catalog';
 	import { onMount } from 'svelte';
 
 	let { data } = $props();
@@ -15,6 +16,7 @@
 	let photoPreview = $state('');
 	let error = $state('');
 	let added = $state(false);
+	let stock = $state<{ available: boolean | null; stockQuantity: number | null; error: string | null } | null>(null);
 	let fileInput: HTMLInputElement;
 
 	onMount(() => { cart.hydrate(); });
@@ -25,7 +27,32 @@
 	});
 
 	const prijs = $derived(product.price.toLocaleString('nl-NL', { style: 'currency', currency: 'EUR' }));
-	const delivery = $derived(expectedDeliveryDate(new Date(), 5));
+	const sku = $derived(size && color ? skuFor(product, size, color) : '');
+	const needsRestock = $derived(
+		stock?.stockQuantity != null && quantity > (stock.stockQuantity ?? 0)
+	);
+	const delivery = $derived(expectedDeliveryDate(new Date(), needsRestock ? 15 : 5));
+	const deliveryNote = $derived(
+		stock?.error
+			? 'Voorraad nu niet bekend (normale levertijd aangehouden).'
+			: needsRestock
+				? 'Niet voldoende op voorraad: levering circa 3 weken (bijbestellen).'
+				: 'Op voorraad: levering binnen 5 werkdagen.'
+	);
+
+	$effect(() => {
+		const currentSku = sku;
+		if (!currentSku) return;
+		stock = null;
+		fetch('/api/stock/' + encodeURIComponent(currentSku))
+			.then((r) => r.json())
+			.then((body) => {
+				if (sku === currentSku) stock = body;
+			})
+			.catch(() => {
+				if (sku === currentSku) stock = { available: null, stockQuantity: null, error: 'Voorraadservice niet bereikbaar.' };
+			});
+	});
 
 	function onFileChange(event: Event) {
 		const input = event.currentTarget as HTMLInputElement;
@@ -90,7 +117,8 @@
 			<p class="eyebrow">{product.category}</p>
 			<h1>{product.name}</h1>
 			<p class="price">{prijs} <span class="muted">per stuk</span></p>
-			<p class="delivery">Verwachte levertijd: <strong>{delivery}</strong> <span class="muted">(op voorraad, 5 werkdagen)</span></p>
+			<p class="delivery">Verwachte levertijd: <strong>{delivery}</strong></p>
+			<p class="delivery-note" class:warn={needsRestock || !!stock?.error}>{deliveryNote}{#if stock?.stockQuantity != null}<span class="muted"> (beschikbaar: {stock.stockQuantity})</span>{/if}</p>
 
 			<div class="fields">
 				<label><span>Maat</span>
@@ -144,7 +172,9 @@
 	.info h1 { margin:.25rem 0; font-size:2.2rem; color:#0f2147; font-family: 'DM Serif Display', Georgia, serif; }
 	.eyebrow { margin:0; font-size:.8rem; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:#e84e1b; }
 	.price { font-size:1.35rem; font-weight:700; margin:.25rem 0; }
-	.delivery { margin:.5rem 0 1.25rem; color:#374151; }
+	.delivery { margin:.5rem 0 .25rem; color:#374151; }
+	.delivery-note { margin:0 0 1.25rem; color:#166534; font-size:.9rem; }
+	.delivery-note.warn { color:#9a3412; }
 	.fields { display:grid; grid-template-columns: repeat(3, 1fr); gap:.75rem; margin-bottom:1rem; }
 	label span { display:block; margin-bottom:.35rem; font-size:.9rem; color:#6b7280; }
 	select,input[type=number],input[type=text] { width:100%; padding:.7rem .8rem; border:1px solid #cfc8bd; border-radius:10px; font:inherit; background:#fff; }
